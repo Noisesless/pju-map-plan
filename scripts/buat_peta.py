@@ -167,6 +167,28 @@ TEMPLET = r"""<!DOCTYPE html>
   .ikon-phb .bentuk { width: 14px; height: 14px; background: var(--panel-warna);
     border: 2px solid #fff; outline: 1px solid #134e4a; transform: rotate(45deg); }
 
+  /* kompas utara — kanan-atas, di bawah tombol peta 3D */
+  #kompas { position: fixed; right: 14px; top: 62px; width: 58px; height: 58px; z-index: 1000;
+    border-radius: 50%; background: rgba(15,23,42,.72); border: 1px solid rgba(255,255,255,.22);
+    box-shadow: 0 8px 22px rgba(2,6,23,.45); backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px); padding: 5px; }
+  #kompas svg { width: 100%; height: 100%; display: block; }
+
+  /* kontrol leaflet gaya kaca, seragam dengan tema */
+  .leaflet-bar, .leaflet-control-layers { border: 1px solid rgba(255,255,255,.18) !important;
+    border-radius: 12px !important; box-shadow: 0 8px 22px rgba(2,6,23,.45) !important; }
+  .leaflet-bar a { background: rgba(15,23,42,.82) !important; color: #e2e8f0 !important;
+    border-bottom: 1px solid rgba(255,255,255,.14) !important; }
+  .leaflet-bar a:last-child { border-bottom: 0 !important; }
+  .leaflet-bar a:hover { background: rgba(30,41,59,.94) !important; }
+  .leaflet-control-layers { background: rgba(15,23,42,.82) !important; color: #e2e8f0;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .leaflet-control-layers-toggle { width: 34px !important; height: 34px !important;
+    background-size: 22px 22px !important; filter: invert(1) brightness(1.5); }
+  .leaflet-control-layers-expanded { padding: 10px 12px; font-size: 12px; min-width: 170px; }
+  .leaflet-control-layers-expanded label { margin: 3px 0; }
+  .leaflet-control-layers-separator { border-top: 1px solid rgba(255,255,255,.16) !important; }
+
   @media (max-width: 640px) {
     .panel { width: calc(100% - 28px); top: auto; height: 46%; }
   }
@@ -177,6 +199,38 @@ TEMPLET = r"""<!DOCTYPE html>
 
 <button class="tombol-panel" id="tombolPanel">&#9776;&nbsp; Panel</button>
 <button class="tombol-3d" id="tombol3d" title="Buka peta 3D (three.js)">&#128506;&nbsp; Kembali ke Peta 3D</button>
+<div id="kompas" title="Utara — peta menghadap utara">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="33" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1"/>
+    <g stroke="rgba(255,255,255,.38)" stroke-width="1.2">
+      <line x1="69.5" y1="16.2" x2="72"   y2="11.9"/>
+      <line x1="83.8" y1="30.5" x2="88.1" y2="28"/>
+      <line x1="83.8" y1="69.5" x2="88.1" y2="72"/>
+      <line x1="69.5" y1="83.8" x2="72"   y2="88.1"/>
+      <line x1="30.5" y1="83.8" x2="28"   y2="88.1"/>
+      <line x1="16.2" y1="69.5" x2="11.9" y2="72"/>
+      <line x1="16.2" y1="30.5" x2="11.9" y2="28"/>
+      <line x1="30.5" y1="16.2" x2="28"   y2="11.9"/>
+    </g>
+    <g stroke="rgba(255,255,255,.65)" stroke-width="1.8">
+      <line x1="50" y1="14" x2="50" y2="6"/>
+      <line x1="86" y1="50" x2="94" y2="50"/>
+      <line x1="50" y1="86" x2="50" y2="94"/>
+      <line x1="14" y1="50" x2="6"  y2="50"/>
+    </g>
+    <g font-size="9" font-weight="700" text-anchor="middle"
+       font-family="system-ui, 'Segoe UI', Arial, sans-serif" fill="rgba(255,255,255,.88)">
+      <text x="50" y="24" fill="#ff9a8a">U</text>
+      <text x="79" y="53">T</text>
+      <text x="50" y="82">S</text>
+      <text x="21" y="53">B</text>
+    </g>
+    <polygon points="50,27 54.5,52.5 50,47.5 45.5,52.5" fill="#ff5b45"/>
+    <polygon points="50,73 54.5,47.5 50,52.5 45.5,47.5" fill="#d7dee8"/>
+    <circle cx="50" cy="50" r="3.2" fill="#f8fafc" stroke="#1e293b" stroke-width="1.2"/>
+  </svg>
+</div>
 
 <aside class="panel" id="panel">
   <div class="kepala">
@@ -460,7 +514,7 @@ L.control.layers(basemaps, {
   'Panel PHB-PJU': layerPanel,
   'Jaringan kabel': layerKabel,
   'Titik lampu': lampuAktif
-}, { position: 'topright', collapsed: true }).addTo(peta);
+}, { position: 'bottomright', collapsed: true }).addTo(peta);
 
 document.getElementById('tutupPanel').onclick = () => document.body.classList.add('panel-sembunyi');
 document.getElementById('tombolPanel').onclick = () => document.body.classList.remove('panel-sembunyi');

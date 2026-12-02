@@ -84,12 +84,11 @@
     font-weight: 600; color: #08120e; }
 
   /* kompas & skala */
-  #kompas { right: 14px; top: 14px; width: 64px; height: 64px; display: flex;
-    align-items: center; justify-content: center; font-size: 11px; color: var(--lembut); }
-  #kompas .jarum { width: 2px; height: 40px; background: linear-gradient(#ff5b45 45%, #cfd6dd 45%);
-    position: relative; }
-  #kompas .u { position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
-    color: #ff8a7a; font-weight: 700; font-size: 11px; }
+  #kompas { right: 14px; top: 14px; width: 74px; height: 74px; padding: 6px;
+    border-radius: 50%; background: rgba(11,18,32,.55); }
+  #kompas svg { width: 100%; height: 100%; display: block; }
+  #kompas #jarumKompas { transform-box: view-box; transform-origin: 50% 50%;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
 
   #muat { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 14px; background: #0b0f14; }
@@ -150,7 +149,40 @@
   </div>
 </aside>
 
-<div id="kompas" class="kaca"><div class="jarum" id="jarumKompas"></div><div class="u">U</div></div>
+<div id="kompas" class="kaca" title="Arah utara">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="33" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1"/>
+    <g stroke="rgba(255,255,255,.38)" stroke-width="1.2">
+      <line x1="69.5" y1="16.2" x2="72"   y2="11.9"/>
+      <line x1="83.8" y1="30.5" x2="88.1" y2="28"/>
+      <line x1="83.8" y1="69.5" x2="88.1" y2="72"/>
+      <line x1="69.5" y1="83.8" x2="72"   y2="88.1"/>
+      <line x1="30.5" y1="83.8" x2="28"   y2="88.1"/>
+      <line x1="16.2" y1="69.5" x2="11.9" y2="72"/>
+      <line x1="16.2" y1="30.5" x2="11.9" y2="28"/>
+      <line x1="30.5" y1="16.2" x2="28"   y2="11.9"/>
+    </g>
+    <g stroke="rgba(255,255,255,.65)" stroke-width="1.8">
+      <line x1="50" y1="14" x2="50" y2="6"/>
+      <line x1="86" y1="50" x2="94" y2="50"/>
+      <line x1="50" y1="86" x2="50" y2="94"/>
+      <line x1="14" y1="50" x2="6"  y2="50"/>
+    </g>
+    <g font-size="9" font-weight="700" text-anchor="middle"
+       font-family="system-ui, 'Segoe UI', Arial, sans-serif" fill="rgba(255,255,255,.88)">
+      <text x="50" y="24" fill="#ff9a8a">U</text>
+      <text x="79" y="53">T</text>
+      <text x="50" y="82">S</text>
+      <text x="21" y="53">B</text>
+    </g>
+    <g id="jarumKompas">
+      <polygon points="50,27 54.5,52.5 50,47.5 45.5,52.5" fill="#ff5b45"/>
+      <polygon points="50,73 54.5,47.5 50,52.5 45.5,47.5" fill="#d7dee8"/>
+      <circle cx="50" cy="50" r="3.2" fill="#f8fafc" stroke="#1e293b" stroke-width="1.2"/>
+    </g>
+  </svg>
+</div>
 
 <div id="info" class="kaca">
   <button class="tutup" id="tutupInfo">&times;</button>
