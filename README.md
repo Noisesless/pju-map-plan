@@ -40,11 +40,11 @@ yang dipotong terhadap batas desa: hasilnya 10,25 km jalan dalam desa
 |---|---|
 | Jalan dalam desa | 10,25 km |
 | Titik lampu | 383 (TINGGI 267 · SEDANG 105 · RENDAH 11) |
-| Panel PHB-PJU | 46 (86 cabang kabel) |
+| Panel PHB-PJU | 41 (348 cabang kabel) — sebaran merata: 6–10 lampu/panel, median 10 |
 | Daya terpasang | 23,9 kW (25,2 kVA) |
-| Jaringan kabel | 9,08 km — drop maks. 1,99% (batas 5%) |
+| Jaringan kabel | 13,18 km — drop maks. 0,61% (batas 5%) |
 | Kabel naik kelas 2×16 | 0 panel |
-| Investasi indikatif | Rp 6,13 M (tiang 4,98 M + panel 0,92 M + kabel 0,23 M) |
+| Investasi indikatif | Rp 6,13 M (tiang 4,98 M + panel 0,82 M + kabel 0,33 M) |
 | Listrik meterisasi | Rp 138,9 jt/th (96,2 ribu kWh) |
 | Listrik abonemen | Rp 157,4 jt/th — meterisasi hemat ± 12% |
 
@@ -71,8 +71,8 @@ pju-bandingan/
 │   └── server_web.py         # server statis satu port untuk produksi
 ├── output/
 │   ├── pju_bandingan.geojson # 383 titik + atribut (kelas, sisi, zona, panel_id…)
-│   ├── panel_phb_pju.geojson # 46 panel PHB
-│   ├── jaringan_kabel.geojson# 86 poliline cabang kabel
+│   ├── panel_phb_pju.geojson # 41 panel PHB
+│   ├── jaringan_kabel.geojson# 348 poliline cabang kabel
 │   ├── ringkasan_titik.csv
 │   ├── statistik.json
 │   ├── dem.json              # cache grid DEM (94x61, tile terrarium z15)

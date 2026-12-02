@@ -23,6 +23,7 @@ Output: pju_bandingan.geojson, panel_phb_pju.geojson, jaringan_kabel.geojson,
 """
 
 import csv
+import heapq
 import json
 import math
 import os
@@ -288,19 +289,6 @@ def bangun_rantai(parts):
     return rantai
 
 
-def offset_rantai(r, parts):
-    """Chainage awal tiap part dalam rantai + orientasi (maju?).
-
-    Return: dict {idx_part: (idx_part, chainage_awal, maju)}
-    """
-    hasil = {}
-    dasar = 0.0
-    for i, maju in r["urut"]:
-        hasil[i] = (i, dasar, maju)
-        dasar += parts[i]["total"]
-    return hasil
-
-
 def rantai_road(parts):
     """Kelompokkan potongan per JALAN (satu nama + kelas) dan urutkan jadi
     rantai berurutan ujung-ke-ujung.
@@ -392,43 +380,6 @@ def potong_segmen(a1, a2, b1, b2):
     if -1e-9 <= t <= 1 + 1e-9 and -1e-9 <= u <= 1 + 1e-9:
         return ((ax + t * r_x) / kx_, (ay + t * r_y) / KY, t, u)
     return None
-
-
-def chain_rantai_dari_lampu(lampu, part_offsets, parts):
-    """Chainage lampu dalam koordinat rantai."""
-    i, dasar, maju = part_offsets[lampu["part_i"]]
-    lokal = lampu["chain_m"]
-    return dasar + (lokal if maju else parts[i]["total"] - lokal)
-
-
-def susun_panel(panjang_total):
-    n = max(1, math.ceil(panjang_total / MAKS_RUN_PANEL))
-    return [(k + 0.5) * panjang_total / n for k in range(n)]
-
-
-def hitung_grup(lampu_grup, chain_panel, latlon_panel, r_loop):
-    kiri = sorted([l for l in lampu_grup if l["chain_m"] < chain_panel],
-                  key=lambda l: -l["chain_m"])
-    kanan = sorted([l for l in lampu_grup if l["chain_m"] >= chain_panel],
-                   key=lambda l: l["chain_m"])
-    total_drop_v = 0.0
-    kabel_m = 0.0
-    polylines = []
-    for cabang in (kiri, kanan):
-        if not cabang:
-            continue
-        arus_span = sum(l["ampere"] for l in cabang)
-        posisi_sebelum = chain_panel
-        garis = [list(latlon_panel)]
-        for l in cabang:
-            span = abs(l["chain_m"] - posisi_sebelum)
-            total_drop_v += arus_span * (r_loop / 1000.0) * span
-            kabel_m += span
-            arus_span -= l["ampere"]
-            posisi_sebelum = l["chain_m"]
-            garis.append([l["lon"], l["lat"]])
-        polylines.append(garis)
-    return total_drop_v / TEGANGAN * 100.0, kabel_m, polylines
 
 
 def sederhanakan(pts, toleransi_m=4.0):
@@ -774,70 +725,364 @@ def main():
         l["id"] = f"PJU-BDG-{i + 1:04d}"
     print(f"Titik lampu: {len(lampu)} (dedupe {sebelum - len(lampu)})")
 
-    # --- rantai jalan & panel PHB-PJU --------------------------------------
+    # --- panel PHB-PJU: klaster geografis seimbang + pohon kabel terpendek --
+    # Panel tidak lagi mengikuti rantai jaringan (yang memutus di tiap simpang
+    # sehingga muncul panel 1-2 lampu), melainkan klaster 8-11 lampu yang
+    # dibentuk menyusur jalan; kabel dirutkan lewat pohon jalur terpendek.
+    node_idx = {}
+    nodes = []
+
+    def nid(ll):
+        k = kunci_node(ll)
+        if k not in node_idx:
+            node_idx[k] = len(nodes)
+            nodes.append((ll[0], ll[1]))
+        return node_idx[k]
+
+    # 1) simpul graf: verteks polyline + titik temu zona (part dipecah di situ)
+    #    + posisi tiap lampu (proyeksi di sumbu jalan) supaya lampu menempel
+    #    ke simpulnya sendiri, bukan ke ujung ruas yang ratusan meter jauhnya
+    lampu_s = defaultdict(list)
+    for l in lampu:
+        lampu_s[l["part_i"]].append(l["chain_m"])
+    node_part = []
+    for i, part in enumerate(parts):
+        titik = [(part["cum"][j], (part["pts"][j][0], part["pts"][j][1]))
+                 for j in range(len(part["pts"]))]
+        for s in zona[i]:
+            ll = titik_di(part, s)
+            titik.append((s, (ll[0], ll[1])))
+        for s in lampu_s.get(i, ()):
+            ll = titik_di(part, s)
+            titik.append((s, (ll[0], ll[1])))
+        titik.sort(key=lambda t: t[0])
+        urut = []
+        for s, ll in titik:
+            n = nid(ll)
+            if not urut or urut[-1][1] != n:
+                urut.append((s, n))
+        node_part.append(urut)
+
+    # 2) sisi graf antar simpul bertetangga
+    tetangga = defaultdict(list)
+    for daftar in node_part:
+        for (_, n1), (_, n2) in zip(daftar, daftar[1:]):
+            if n1 == n2:
+                continue
+            w = haversine(nodes[n1], nodes[n2])
+            tetangga[n1].append((n2, w))
+            tetangga[n2].append((n1, w))
+    sisi_w = {}
+    for n in list(tetangga):
+        terbaik = {}
+        for m, w in tetangga[n]:
+            if m not in terbaik or w < terbaik[m]:
+                terbaik[m] = w
+        tetangga[n] = list(terbaik.items())
+        for m, w in terbaik.items():
+            sisi_w[(min(n, m), max(n, m))] = w
+
+    def label_komponen():
+        komp = {}
+        for n0 in range(len(nodes)):
+            if n0 in komp:
+                continue
+            antrean = [n0]
+            komp[n0] = n0
+            while antrean:
+                n = antrean.pop()
+                for m, _ in tetangga.get(n, ()):
+                    if m not in komp:
+                        komp[m] = n0
+                        antrean.append(m)
+        return komp
+
+    komponen = label_komponen()
+
+    # 2b) jembatan antar komponen yang ujungnya bertetangga (< 35 m):
+    #     kabel menyambung antar blok lewat celah terdekat (satu pasang per
+    #     pasang komponen) supaya ruas terputus tak wajib punya panel sendiri
+    pasang = {}
+    for n1 in range(len(nodes)):
+        for n2 in range(n1 + 1, len(nodes)):
+            if komponen[n1] == komponen[n2]:
+                continue
+            d = haversine(nodes[n1], nodes[n2])
+            if d > 35.0:
+                continue
+            kunci = (min(komponen[n1], komponen[n2]), max(komponen[n1], komponen[n2]))
+            if kunci not in pasang or d < pasang[kunci][0]:
+                pasang[kunci] = (d, n1, n2)
+    for (d, n1, n2) in pasang.values():
+        tetangga[n1].append((n2, d))
+        tetangga[n2].append((n1, d))
+        sisi_w[(min(n1, n2), max(n1, n2))] = d
+    if pasang:
+        print(f"Jembatan antar blok jalan: {len(pasang)} (celah <= 35 m)")
+
+    # 3) lampu menempel ke simpul jalan partnya sendiri
+    for l in lampu:
+        l["_node"] = min(node_part[l["part_i"]],
+                         key=lambda t: abs(t[0] - l["chain_m"]))[1]
+    node_lampu = defaultdict(list)
+    for l in lampu:
+        node_lampu[l["_node"]].append(l)
+
+    komponen = label_komponen()
+
+    # 2c) kantong terpisah yang isinya sangat sedikit (<=3 lampu) disambung
+    #     ke komponen besar terdekat bila celahnya pendek (<= 130 m) supaya
+    #     tidak muncul panel 1-2 lampu di ujung gang. Celah sepanjang itu
+    #     umumnya lubang data jalan, bukan jurang sungai.
+    def ukur_komp():
+        isi = defaultdict(int)
+        for l in lampu:
+            isi[komponen[l["_node"]]] += 1
+        return isi
+
+    jemb2 = 0
+    for _putaran in range(3):
+        isi_komp = ukur_komp()
+        kecil = sorted((k for k, v in isi_komp.items() if v <= 3),
+                       key=lambda k: isi_komp[k])
+        if not kecil:
+            break
+        node_komp = defaultdict(list)
+        for n, k in komponen.items():
+            node_komp[k].append(n)
+        ditambah = False
+        for k in kecil:
+            if isi_komp.get(k, 0) == 0 or isi_komp.get(k, 0) > 3:
+                continue
+            pasang2 = None
+            for a in node_komp[k]:
+                for b, hk in komponen.items():
+                    if hk == k or isi_komp.get(hk, 0) <= 3:
+                        continue
+                    d = haversine(nodes[a], nodes[b])
+                    if d <= 130.0 and (pasang2 is None or d < pasang2[0]):
+                        pasang2 = (d, a, b)
+            if pasang2:
+                d, a, b = pasang2
+                tetangga[a].append((b, d))
+                tetangga[b].append((a, d))
+                sisi_w[(min(a, b), max(a, b))] = d
+                jemb2 += 1
+                ditambah = True
+        if not ditambah:
+            break
+        komponen = label_komponen()
+    if jemb2:
+        print(f"Jembatan kantong mungil: {jemb2} (<=3 lampu, celah <= 130 m)")
+
+    def dijkstra(sumber):
+        jarak = {sumber: 0.0}
+        asal = {sumber: None}
+        antre = [(0.0, sumber)]
+        selesai = set()
+        while antre:
+            d, n = heapq.heappop(antre)
+            if n in selesai:
+                continue
+            selesai.add(n)
+            for m, w in tetangga.get(n, ()):
+                nd = d + w
+                if nd < jarak.get(m, float("inf")):
+                    jarak[m] = nd
+                    asal[m] = n
+                    heapq.heappush(antre, (nd, m))
+        return jarak, asal
+
+    # 4) klaster tumbuh dari benih terjauh, menyusur jalan, kapasitas seimbang.
+    #    Kuota dihitung per komponen terhubung supaya sisa lampu tak menumpuk
+    #    di ekor iterasi (dulu muncul panel 14 lampu di komponen terakhir).
+    #    Pertumbuhan dihentikan pada 650 m dari benih supaya kantong lampu
+    #    yang jarang tidak dijambak dari tiga arah sekaligus.
+    JARAK_KLASTER_M = 650.0
+    terpakai = set()
+    klaster = []
+
+    per_komp = defaultdict(list)
+    for l in lampu:
+        per_komp[komponen[l["_node"]]].append(l)
+
+    for k_komp in sorted(per_komp, key=lambda k: -len(per_komp[k])):
+        sisa_k = list(per_komp[k_komp])
+        n_k = len(sisa_k)
+        k_c = max(1, round(n_k / 9.5), math.ceil(n_k / 11.0))
+        klaster_k = []
+        benih = []
+        while sisa_k:
+            if not benih:
+                b = max(sisa_k, key=lambda l: (l["lat"], -l["lon"]))
+            else:
+                b = max(sisa_k, key=lambda l: min(
+                    haversine((l["lon"], l["lat"]), (x["lon"], x["lat"]))
+                    for x in benih))
+            benih.append(b)
+            jarak, _ = dijkstra(b["_node"])
+            ambil = min(11, max(6, math.ceil(
+                len(sisa_k) / max(1, k_c - len(klaster_k)))))
+            anggota = []
+            for n, jn in sorted(jarak.items(), key=lambda kv: kv[1]):
+                if jn > JARAK_KLASTER_M:
+                    break
+                if len(anggota) >= ambil:
+                    break
+                for l in node_lampu.get(n, ()):
+                    if id(l) in terpakai:
+                        continue
+                    anggota.append(l)
+                    terpakai.add(id(l))
+                    if len(anggota) >= ambil:
+                        break
+            if not anggota:
+                anggota = [b]
+                terpakai.add(id(b))
+            klaster.append(anggota)
+            klaster_k.append(anggota)
+            sisa_k = [l for l in sisa_k if id(l) not in terpakai]
+
+    # 4b) kalau masih ada klaster kurang dari 6 lampu, pindahkan lampu yang
+    #     paling dekat dari klaster tetangga yang masih gemuk (>=8 lampu)
+    #     sampai klaster mungil itu cukup. Donor tidak boleh jatuh di bawah 7.
+    def pusat(g):
+        return (sum(l["lon"] for l in g) / len(g), sum(l["lat"] for l in g) / len(g))
+
+    for g in sorted([g for g in klaster if len(g) < 6], key=len, reverse=True):
+        while len(g) < 6:
+            pg = pusat(g)
+            kandidat = min(
+                ((haversine((l["lon"], l["lat"]), pg), l, h)
+                 for h in klaster if h is not g and len(h) > 7
+                 for l in h),
+                key=lambda t: t[0], default=None)
+            if kandidat is None:
+                break
+            _, l, h = kandidat
+            h.remove(l)
+            g.append(l)
+
+    # 5) sisa klaster mungil yang tak bisa diisi ulang (tetangga juga kecil)
+    #    digabung ke tetangga terdekat dalam satu komponen, maksimal 11 lampu
+    for g in sorted([g for g in klaster if len(g) < 6], key=len):
+        kom_g = {komponen[l["_node"]] for l in g}
+        tujuan = min((h for h in klaster if h is not g and len(h) + len(g) <= 11
+                      and {komponen[l["_node"]] for l in h} & kom_g),
+                     key=lambda h: haversine(pusat(g), pusat(h)),
+                     default=None)
+        if tujuan is not None:
+            tujuan.extend(g)
+            klaster.remove(g)
+
+    # 6) tiang panel, pohon kabel, susut tegangan
     panel_list = []
     kabel_polylines = []
-    nomor_panel = 0
-    for r in rantai_list:
-        offs = offset_rantai(r, parts)
-        id_part_rantai = set(offs.keys())
-        # kumpulkan lampu rantai ini: (chain_rantai, lampu)
-        berantai = []
-        for l in lampu:
-            if l["part_i"] in id_part_rantai:
-                c = chain_rantai_dari_lampu(l, offs, parts)
-                l["chain_m"] = c  # timpa dgn chainage global utk hitung_grup
-                berantai.append((c, l))
-        if not berantai:
-            continue
-        berantai.sort(key=lambda t: t[0])
-        posisi = susun_panel(r["total"])
-        for k, chain_p in enumerate(posisi):
-            batas_kiri = ((posisi[k - 1] + posisi[k]) / 2) if k > 0 else -1e9
-            batas_kanan = ((posisi[k] + posisi[k + 1]) / 2) if k + 1 < len(posisi) else 1e18
-            grup = [l for c, l in berantai if batas_kiri < c <= batas_kanan]
-            if not grup:
-                continue
-            nomor_panel += 1
-            panel_id = f"PHB-BDG-{nomor_panel:03d}"
-            snap = min(grup, key=lambda l: abs(l["chain_m"] - chain_p))
-            for l in grup:
-                l["panel_id"] = panel_id
-            drop10, kabel_m, polylines = hitung_grup(grup, chain_p,
-                                                     (snap["lon"], snap["lat"]),
-                                                     R_LOOP_OHM_KM["2x10"])
-            kabel = "TIC 2x10 mm2"
-            if drop10 > DROP_MAKS_PCT:
-                drop10, _, _ = hitung_grup(grup, chain_p,
-                                           (snap["lon"], snap["lat"]),
-                                           R_LOOP_OHM_KM["2x16"])
-                kabel = "TIC 2x16 mm2"
-            va = sum(l["watt"] / FAKTOR_DAYA for l in grup)
-            rendah = sum(1 for l in grup if l["prioritas"] == "RENDAH") / len(grup)
-            panel = {
-                "id": panel_id,
-                "desa": nama_desa,
-                "ruas_utama": Counter(l["nama_jalan"] for l in grup).most_common(1)[0][0],
-                "jumlah_lampu": len(grup),
-                "daya_va": round(va),
-                "daya_kw": round(va / 1000.0, 2),
-                "arus_a": round(va / TEGANGAN, 1),
-                "jaringan_m": round(kabel_m),
-                "drop_pct": round(drop10, 2),
-                "kabel": kabel,
-                "lat": snap["lat"], "lon": snap["lon"],
-            }
-            panel["skema"] = ("kandidat PJUTS (perlu survei JTR)" if rendah >= 0.6
-                              else "meterisasi KWH meter P3")
-            panel_list.append(panel)
-            if panel["skema"].startswith("meterisasi"):
-                for garis in polylines:
-                    kabel_polylines.append({
-                        "panel": panel_id,
-                        "koordinat": [[round(c[0], 6), round(c[1], 6)] for c in garis],
-                    })
+    for nomor_panel, grup in enumerate(klaster, start=1):
+        panel_id = f"PHB-BDG-{nomor_panel:03d}"
+        for l in grup:
+            l["panel_id"] = panel_id
+        pilih, skor = None, None
+        for l in grup:
+            j, _ = dijkstra(l["_node"])
+            s = sum(j.get(m["_node"], 1e12) for m in grup)
+            if skor is None or s < skor:
+                skor, pilih = s, l
+        jarak, asal = dijkstra(pilih["_node"])
+        akar = pilih["_node"]
+        lampu_node = defaultdict(list)
+        for l in grup:
+            lampu_node[l["_node"]].append(l)
+        anak = defaultdict(list)
+        for n, a in asal.items():
+            if a is not None:
+                anak[a].append(n)
+        amps = {}
 
-    print(f"Panel PHB-PJU: {len(panel_list)}")
+        def kumpul(n):
+            total = sum(l["ampere"] for l in lampu_node.get(n, ()))
+            for m in anak.get(n, ()):
+                total += kumpul(m)
+            amps[n] = total
+            return total
+
+        kumpul(akar)
+        r_loop = R_LOOP_OHM_KM["2x10"]
+        drop_maks = 0.0
+        for l in grup:
+            n, v = l["_node"], 0.0
+            while n != akar:
+                a = asal[n]
+                v += amps[n] * (r_loop / 1000.0) * sisi_w[(min(n, a), max(n, a))]
+                n = a
+            drop_maks = max(drop_maks, v)
+        drop_pct = drop_maks / TEGANGAN * 100.0
+        kabel = "TIC 2x10 mm2"
+        if drop_pct > DROP_MAKS_PCT:
+            kabel = "TIC 2x16 mm2"
+            drop_pct *= R_LOOP_OHM_KM["2x16"] / R_LOOP_OHM_KM["2x10"]
+        kabel_m = sum(sisi_w[(min(n, asal[n]), max(n, asal[n]))]
+                      for n in amps if n != akar and amps[n] > 1e-9)
+
+        va = sum(l["watt"] / FAKTOR_DAYA for l in grup)
+        rendah = sum(1 for l in grup if l["prioritas"] == "RENDAH") / len(grup)
+        panel = {
+            "id": panel_id,
+            "desa": nama_desa,
+            "ruas_utama": Counter(l["nama_jalan"] for l in grup).most_common(1)[0][0],
+            "jumlah_lampu": len(grup),
+            "daya_va": round(va),
+            "daya_kw": round(va / 1000.0, 2),
+            "arus_a": round(va / TEGANGAN, 1),
+            "jaringan_m": round(kabel_m),
+            "cakupan_m": round(max(jarak[l["_node"]] for l in grup)),
+            "drop_pct": round(drop_pct, 2),
+            "kabel": kabel,
+            "lat": pilih["lat"], "lon": pilih["lon"],
+        }
+        panel["skema"] = ("kandidat PJUTS (perlu survei JTR)" if rendah >= 0.6
+                          else "meterisasi KWH meter P3")
+        panel_list.append(panel)
+        if not panel["skema"].startswith("meterisasi"):
+            continue
+        # poliline kabel: sisi pohon dirantai per himpunan lampu di hilirnya
+        node_hilir = defaultdict(list)
+        for l in grup:
+            n = l["_node"]
+            while n is not None:
+                node_hilir[n].append(id(l))
+                n = asal[n]
+        grup_sisi = defaultdict(list)
+        for n, ids in node_hilir.items():
+            if n == akar or not ids:
+                continue
+            grup_sisi[frozenset(ids)].append((asal[n], n))
+        for ids, sisi in grup_sisi.items():
+            tet = defaultdict(list)
+            for a, b in sisi:
+                tet[a].append(b)
+                tet[b].append(a)
+            mulai = min((x for x in tet if len(tet[x]) == 1),
+                        key=lambda x: jarak.get(x, 1e18))
+            lintasan = [mulai]
+            lihat = {mulai}
+            while True:
+                lanjut = [m for m in tet[lintasan[-1]] if m not in lihat]
+                if not lanjut:
+                    break
+                lintasan.append(lanjut[0])
+                lihat.add(lanjut[0])
+            kabel_polylines.append({
+                "panel": panel_id,
+                "koordinat": [[round(nodes[n][0], 6), round(nodes[n][1], 6)]
+                              for n in lintasan],
+            })
+
+    jml_pp = sorted(p["jumlah_lampu"] for p in panel_list)
+    print(f"Panel PHB-PJU: {len(panel_list)} "
+          f"(lampu/panel min {jml_pp[0]} · median {jml_pp[len(jml_pp) // 2]} "
+          f"· maks {jml_pp[-1]} · cakupan maks "
+          f"{max(p['cakupan_m'] for p in panel_list)} m)")
 
     # --- bersihkan field kerja & tulis output -------------------------------
     for l in lampu:
@@ -845,6 +1090,7 @@ def main():
         l.pop("_c", None)
         l.pop("chain_m", None)
         l.pop("ampere", None)
+        l.pop("_node", None)
 
     fc = {
         "type": "FeatureCollection",
@@ -968,6 +1214,11 @@ def main():
             "drop_maks_pct": round(max((p["drop_pct"] for p in panel_list), default=0.0), 2),
             "kabel_2x16": sum(1 for p in panel_list if p["kabel"].endswith("2x16 mm2")),
             "kandidat_pjuts": sum(1 for p in panel_list if p["skema"].startswith("kandidat")),
+            "lampu_per_panel": {
+                "min": jml_pp[0],
+                "median": jml_pp[len(jml_pp) // 2],
+                "maks": jml_pp[-1],
+            },
         },
         "biaya": {
             "investasi_total_rp": round(investasi),
