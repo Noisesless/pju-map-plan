@@ -1,0 +1,9 @@
+# artefak build — rakit ulang dengan: python scripts/buat_paket.py
+paket_produksi/
+
+# berkas sementara
+*.zip
+output/_*
+__pycache__/
+Thumbs.db
+.DS_Store

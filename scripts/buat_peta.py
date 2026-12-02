@@ -1,0 +1,489 @@
+"""
+Generator peta interaktif PJU Desa Bandingan.
+
+Membaca output/konteks_peta.json, pju_bandingan.geojson, panel_phb_pju.geojson,
+jaringan_kabel.geojson, statistik.json -> web/index.html (data tertanam,
+Leaflet dari web/vendor/).
+
+Jalankan: python scripts/buat_peta.py   lalu buka web/index.html
+"""
+
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "output")
+WEB = os.path.join(ROOT, "web")
+
+
+def muat(nama):
+    with open(os.path.join(OUT, nama), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def aman_html(objek):
+    return json.dumps(objek, ensure_ascii=False).replace("</", "<\\/")
+
+
+def fmt_id(n, desimal=0):
+    s = f"{n:,.{desimal}f}"
+    return s.replace(",", "@").replace(".", ",").replace("@", ".")
+
+
+def main():
+    konteks = muat("konteks_peta.json")
+    pju = muat("pju_bandingan.geojson")
+    panel_fc = muat("panel_phb_pju.geojson")
+    kabel_fc = muat("jaringan_kabel.geojson")
+    statistik = muat("statistik.json")
+
+    lampu = [ft["properties"] | {"lat": ft["geometry"]["coordinates"][1],
+                                 "lon": ft["geometry"]["coordinates"][0]}
+             for ft in pju["features"]]
+    panel = [ft["properties"] | {"lat": ft["geometry"]["coordinates"][1],
+                                 "lon": ft["geometry"]["coordinates"][0]}
+             for ft in panel_fc["features"]]
+    kabel = [ft["geometry"]["coordinates"] for ft in kabel_fc["features"]]
+
+    per_jalan = [
+        {"nama": nama, "kelas": v["kelas"], "km": v["km"], "lampu": v["lampu"],
+         "panel": v["panel"]}
+        for nama, v in statistik["per_jalan"].items()
+    ]
+    per_jalan.sort(key=lambda x: -x["lampu"])
+
+    total = statistik["total"]
+    html = TEMPLET
+    html = html.replace("__KONTEKS__", aman_html(konteks))
+    html = html.replace("__LAMPU__", aman_html(lampu))
+    html = html.replace("__PANEL__", aman_html(panel))
+    html = html.replace("__KABEL__", aman_html(kabel))
+    html = html.replace("__STATISTIK__", aman_html(statistik))
+    html = html.replace("__PER_JALAN__", aman_html(per_jalan))
+    html = html.replace("__JUMLAH_LAMPU__", fmt_id(statistik["jumlah_lampu"]))
+    html = html.replace("__PANJANG_JALAN__", fmt_id(statistik["panjang_jalan_km"], 2))
+    html = html.replace("__JUMLAH_PANEL__", fmt_id(statistik["jumlah_panel"]))
+    html = html.replace("__DAYA_TOTAL__", fmt_id(total["daya_total_watt"] / 1000.0, 1))
+    html = html.replace("__DROP_MAKS__", fmt_id(statistik["topologi"]["drop_maks_pct"], 2))
+    html = html.replace("__TOTAL_INVESTASI__", fmt_id(total["biaya_investasi_rp"] / 1e9, 2))
+    html = html.replace("__LISTRIK_METER__", fmt_id(statistik["biaya"]["listrik_meterisasi_tahunan_rp"] / 1e6, 1))
+    html = html.replace("__LISTRIK_ABONEMEN__", fmt_id(statistik["biaya"]["listrik_abonemen_tahunan_rp"] / 1e6, 1))
+
+    tujuan = os.path.join(WEB, "index.html")
+    with open(tujuan, "w", encoding="utf-8") as f:
+        f.write(html)
+    print(f"Peta ditulis: {tujuan} ({os.path.getsize(tujuan) // 1024} KB)")
+
+
+TEMPLET = r"""<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PJU Desa Bandingan — Eksperimen Topologi</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --tinta: #1f2937; --tinta-lembut: #6b7280;
+    --garis: #e3e0d8; --tinggi: #c2410c; --sedang: #b98a0c; --rendah: #5f7f61;
+    --panel-warna: #0f766e; --kabel-warna: #155e75;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, sans-serif; color: var(--tinta); }
+  #peta { position: absolute; inset: 0; }
+
+  .panel {
+    position: absolute; z-index: 1000; left: 14px; top: 14px; bottom: 14px;
+    width: 356px; max-width: calc(100% - 28px);
+    background: var(--panel); border: 1px solid var(--garis); border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(31,41,55,.14);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  body.panel-sembunyi .panel { display: none; }
+
+  .kepala { padding: 16px 18px 12px; border-bottom: 1px solid var(--garis); }
+  .kepala h1 { margin: 0 26px 0 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+  .kepala .sub { margin-top: 3px; font-size: 12px; color: var(--tinta-lembut); }
+  .cips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .cip { background: var(--bg); border: 1px solid var(--garis); border-radius: 7px;
+         padding: 5px 9px; font-size: 12px; line-height: 1.25; }
+  .cip b { display: block; font-size: 14px; }
+
+  .isi { flex: 1; overflow-y: auto; padding: 14px 18px; }
+  .isi::-webkit-scrollbar { width: 8px; }
+  .isi::-webkit-scrollbar-thumb { background: #d6d2c8; border-radius: 4px; }
+
+  .bagian { margin-bottom: 18px; }
+  .bagian h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+               color: var(--tinta-lembut); margin: 0 0 8px; }
+
+  .saring { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tombol-saring { cursor: pointer; user-select: none; font-size: 12.5px; padding: 5px 10px;
+    border: 1px solid var(--garis); border-radius: 999px; background: #fff; color: var(--tinta);
+    display: inline-flex; align-items: center; gap: 6px; }
+  .tombol-saring .bulat { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .tombol-saring.mati { opacity: .38; }
+
+  table.desa { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.desa th { text-align: left; font-weight: 600; color: var(--tinta-lembut); font-size: 11px;
+    padding: 4px 6px; border-bottom: 1px solid var(--garis); cursor: pointer; white-space: nowrap; }
+  table.desa td { padding: 5px 6px; border-bottom: 1px solid #f0ede6; }
+  table.desa tr.baris-desa { cursor: pointer; }
+  table.desa tr.baris-desa:hover { background: #fbf8f0; }
+  table.desa td.ka, table.desa th.ka { text-align: right; }
+
+  .legenda { font-size: 12.5px; display: grid; gap: 6px; }
+  .legenda .item { display: flex; align-items: center; gap: 8px; }
+  .legenda .swatch { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .legenda .garis { width: 22px; height: 3px; border-radius: 2px; flex: none; }
+  .legenda .diamon { width: 10px; height: 10px; background: var(--panel-warna);
+    border: 2px solid #fff; outline: 1px solid #134e4a; transform: rotate(45deg); flex: none; }
+
+  .catatan { font-size: 11.5px; color: var(--tinta-lembut); line-height: 1.55; }
+  .catatan b { color: var(--tinta); }
+
+  .tombol-panel { position: absolute; z-index: 1000; left: 14px; top: 14px;
+    background: var(--panel); border: 1px solid var(--garis); border-radius: 8px;
+    padding: 8px 12px; font-size: 13px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(31,41,55,.12); display: none; }
+  body.panel-sembunyi .tombol-panel { display: block; }
+  .tombol-3d { position: absolute; z-index: 1000; right: 14px; top: 14px;
+    background: var(--panel-warna); color: #fff; border: 0; border-radius: 8px;
+    padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(15,118,110,.35); }
+  .tombol-3d:hover { filter: brightness(1.1); }
+  .tutup-panel { position: absolute; right: 10px; top: 12px; border: 0; background: none;
+    font-size: 16px; color: var(--tinta-lembut); cursor: pointer; line-height: 1; }
+
+  .leaflet-popup-content-wrapper { border-radius: 8px; }
+  .popup-id { font-weight: 650; font-size: 13px; margin-bottom: 2px; }
+  .popup-tabel { font-size: 12px; border-collapse: collapse; }
+  .popup-tabel td { padding: 1.5px 8px 1.5px 0; }
+  .popup-tabel td:first-child { color: var(--tinta-lembut); }
+  .tag-prio { display: inline-block; padding: 1px 7px; border-radius: 999px; color: #fff;
+    font-size: 11px; font-weight: 600; }
+
+  .ikon-phb { background: none; border: none; }
+  .ikon-phb .bentuk { width: 14px; height: 14px; background: var(--panel-warna);
+    border: 2px solid #fff; outline: 1px solid #134e4a; transform: rotate(45deg); }
+
+  @media (max-width: 640px) {
+    .panel { width: calc(100% - 28px); top: auto; height: 46%; }
+  }
+</style>
+</head>
+<body>
+<div id="peta"></div>
+
+<button class="tombol-panel" id="tombolPanel">&#9776;&nbsp; Panel</button>
+<button class="tombol-3d" id="tombol3d" title="Buka peta 3D (three.js)">&#128506;&nbsp; Kembali ke Peta 3D</button>
+
+<aside class="panel" id="panel">
+  <div class="kepala">
+    <button class="tutup-panel" id="tutupPanel" title="Sembunyikan panel">&times;</button>
+    <h1>Usulan PJU — Desa Bandingan</h1>
+    <div class="sub">Kec. Bawang, Banjarnegara &middot; topologi PHB-PJU & titik lampu</div>
+    <div class="cips">
+      <div class="cip"><b>__JUMLAH_LAMPU__</b> titik lampu</div>
+      <div class="cip"><b>__PANJANG_JALAN__</b> km jalan</div>
+      <div class="cip"><b>__JUMLAH_PANEL__</b> panel PHB</div>
+      <div class="cip"><b>__DAYA_TOTAL__</b> kW</div>
+      <div class="cip"><b>__DROP_MAKS__%</b> drop maks</div>
+      <div class="cip"><b>Rp __TOTAL_INVESTASI__ M</b> investasi</div>
+    </div>
+  </div>
+
+  <div class="isi">
+    <div class="bagian">
+      <h2>Saring titik</h2>
+      <div class="saring" id="saringPrio"></div>
+      <div class="saring" id="saringKelas" style="margin-top:6px"></div>
+    </div>
+
+    <div class="bagian">
+      <h2>Rekap per jalan</h2>
+      <table class="desa" id="tabelDesa">
+        <thead><tr>
+          <th data-k="nama">Jalan</th><th class="ka" data-k="km">km</th>
+          <th class="ka" data-k="lampu">Titik</th><th class="ka" data-k="panel">Panel</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="bagian">
+      <h2>Legenda</h2>
+      <div class="legenda" id="legenda"></div>
+    </div>
+
+    <div class="bagian catatan" id="catatanAsumsi"></div>
+  </div>
+</aside>
+
+<script src="vendor/leaflet.js"></script>
+<script>
+const KONTEKS = __KONTEKS__;
+const LAMPU = __LAMPU__;
+const PANEL = __PANEL__;
+const KABEL = __KABEL__;
+const STATISTIK = __STATISTIK__;
+const PER_JALAN = __PER_JALAN__;
+
+const WARNA_PRIO = { TINGGI: '#c2410c', SEDANG: '#b98a0c', RENDAH: '#5f7f61' };
+const WARNA_JALAN = { arteri: '#a63a26', kolektor: '#8a6a1f', lokal: '#3d6b9e', lingkungan: '#7f97a8' };
+const LEBAR_JALAN = { arteri: 5, kolektor: 4, lokal: 3, lingkungan: 2.2 };
+const NAMA_KELAS = { arteri: 'Arteri', kolektor: 'Kolektor', lokal: 'Lokal', lingkungan: 'Lingkungan/desa' };
+
+const fmt = n => n.toLocaleString('id-ID');
+const fmt1 = n => n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+
+const peta = L.map('peta', { zoomControl: false, preferCanvas: true });
+L.control.zoom({ position: 'bottomright' }).addTo(peta);
+
+const basemaps = {
+  'Peta dasar': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+  }),
+  'Citra satelit': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'
+  }),
+  'Terang': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 20, attribution: '&copy; OpenStreetMap, &copy; CARTO'
+  })
+};
+basemaps['Citra satelit'].addTo(peta);
+
+// batas desa
+const layerBatas = L.geoJSON(KONTEKS.batas, {
+  style: { color: '#4b5563', weight: 2, fillColor: '#9aa5b1', fillOpacity: 0.05 }
+}).addTo(peta);
+peta.fitBounds(layerBatas.getBounds().pad(0.04));
+
+// permukiman
+const layerPerm = L.featureGroup();
+KONTEKS.permukiman.forEach(g => {
+  layerPerm.addLayer(L.geoJSON(g, {
+    style: { color: '#d9a441', weight: 0.6, fillColor: '#d9a441', fillOpacity: 0.14 }
+  }));
+});
+layerPerm.addTo(peta);
+
+// sungai
+const layerSungai = L.featureGroup();
+KONTEKS.sungai.forEach(g => {
+  layerSungai.addLayer(L.geoJSON(g, {
+    style: { color: '#4b8bb5', weight: 2, opacity: 0.7 }
+  }));
+});
+layerSungai.addTo(peta);
+
+// jalan
+const layerRuas = {};
+Object.keys(WARNA_JALAN).forEach(k => { layerRuas[k] = L.featureGroup(); });
+KONTEKS.ruas.forEach(r => {
+  const garis = L.polyline(r.line.map(c => [c[1], c[0]]), {
+    color: WARNA_JALAN[r.kelas], weight: LEBAR_JALAN[r.kelas], opacity: 0.85
+  });
+  garis.bindPopup(`<div class="popup-id">${r.nama}</div>
+    <table class="popup-tabel">
+      <tr><td>Kelas</td><td>${NAMA_KELAS[r.kelas]}</td></tr>
+      <tr><td>Sumber data</td><td>${r.sumber}</td></tr>
+      <tr><td>Panjang</td><td>${fmt1(r.panjang_m / 1000)} km</td></tr>
+    </table>`);
+  layerRuas[r.kelas].addLayer(garis);
+});
+Object.values(layerRuas).forEach(g => g.addTo(peta));
+
+// jaringan kabel (tidak aktif bawaan)
+const layerKabel = L.featureGroup();
+KABEL.forEach(k => {
+  layerKabel.addLayer(L.polyline(k.map(c => [c[1], c[0]]), {
+    color: '#155e75', weight: 1.6, opacity: 0.55, dashArray: '5 4'
+  }));
+});
+
+// panel PHB-PJU
+const layerPanel = L.featureGroup();
+PANEL.forEach(p => {
+  const ikon = L.divIcon({ className: 'ikon-phb', iconSize: [16, 16], iconAnchor: [8, 8],
+    html: '<div class="bentuk"></div>' });
+  const m = L.marker([p.lat, p.lon], { icon: ikon });
+  m.bindPopup(`<div class="popup-id">${p.id} — PHB-PJU</div>
+    <table class="popup-tabel">
+      <tr><td>Skema</td><td>${p.skema}</td></tr>
+      <tr><td>Lampu dilayani</td><td>${p.jumlah_lampu} titik</td></tr>
+      <tr><td>Daya</td><td>${fmt1(p.daya_kw)} kW (${p.daya_va} VA, ${p.arus_a} A)</td></tr>
+      <tr><td>Jaringan</td><td>${fmt1(p.jaringan_m / 1000)} km, kabel ${p.kabel}</td></tr>
+      <tr><td>Jatuh tegangan</td><td>${fmt1(p.drop_pct)}% (maks 5%)</td></tr>
+      <tr><td>Ruas utama</td><td>${p.ruas_utama}</td></tr>
+    </table>
+    <div style="font-size:11px;color:#6b7280;margin-top:4px">
+      Isi panel: KWH meter P3, MCB/MCCB, kontaktor, timer astronomi/photocell, SPD.<br>
+      Pembumian &le; 5 &Omega; (PUIL). Lokasi final menunggu survei trafo/JTR PLN terdekat.</div>`);
+  m.bindTooltip(`${p.id} · ${p.jumlah_lampu} titik`, { direction: 'top' });
+  layerPanel.addLayer(m);
+});
+layerPanel.addTo(peta);
+
+// titik lampu
+const lampuAktif = L.featureGroup().addTo(peta);
+
+function gambarLampu() {
+  lampuAktif.clearLayers();
+  const tampil = LAMPU.filter(l =>
+    saring.prio.has(l.prioritas) && saring.kelas.has(l.kelas));
+  tampil.forEach(l => {
+    const m = L.circleMarker([l.lat, l.lon], {
+      radius: l.prioritas === 'TINGGI' ? 5.5 : 4,
+      color: '#ffffff', weight: 1.2, fillColor: WARNA_PRIO[l.prioritas], fillOpacity: 0.92
+    });
+    m.bindPopup(popupLampu(l));
+    m.bindTooltip(`${l.id} · ${l.nama_jalan}`, { direction: 'top' });
+    lampuAktif.addLayer(m);
+  });
+  document.getElementById('hitungTampil').textContent = fmt(tampil.length);
+}
+
+function popupLampu(l) {
+  return `<div class="popup-id">${l.id}</div>
+    <table class="popup-tabel">
+      <tr><td>Jalan</td><td>${l.nama_jalan}</td></tr>
+      <tr><td>Kelas</td><td>${NAMA_KELAS[l.kelas]} (${l.sumber})</td></tr>
+      <tr><td>Prioritas</td><td><span class="tag-prio" style="background:${WARNA_PRIO[l.prioritas]}">${l.prioritas}</span></td></tr>
+      <tr><td>Lampu</td><td>${l.watt} W LED &middot; tiang ${fmt1(l.tinggi_tiang)} m</td></tr>
+      <tr><td>Penempatan</td><td>sisi ${l.sisi}, jarak ${l.jarak} m</td></tr>
+      <tr><td>Zona</td><td>${l.zona}</td></tr>
+      <tr><td>Panel</td><td>${l.panel_id || '—'}</td></tr>
+      <tr><td>Alasan</td><td>${l.alasan}</td></tr>
+    </table>`;
+}
+
+const saring = { prio: new Set(['TINGGI', 'SEDANG', 'RENDAH']), kelas: new Set(Object.keys(WARNA_JALAN)) };
+
+function buatSaringan(idWadah, kunci, daftar) {
+  const wadah = document.getElementById(idWadah);
+  daftar.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'tombol-saring';
+    b.innerHTML = (item.warna ? `<span class="bulat" style="background:${item.warna}"></span>` : '') + item.label;
+    b.onclick = () => {
+      if (saring[kunci].has(item.nilai)) { saring[kunci].delete(item.nilai); b.classList.add('mati'); }
+      else { saring[kunci].add(item.nilai); b.classList.remove('mati'); }
+      gambarLampu();
+    };
+    wadah.appendChild(b);
+  });
+}
+buatSaringan('saringPrio', 'prio', [
+  { nilai: 'TINGGI', label: 'Prioritas tinggi', warna: WARNA_PRIO.TINGGI },
+  { nilai: 'SEDANG', label: 'Sedang', warna: WARNA_PRIO.SEDANG },
+  { nilai: 'RENDAH', label: 'Rendah', warna: WARNA_PRIO.RENDAH },
+]);
+buatSaringan('saringKelas', 'kelas', Object.keys(WARNA_JALAN).map(k => ({
+  nilai: k, label: NAMA_KELAS[k], warna: WARNA_JALAN[k]
+})));
+
+// tabel per jalan
+let urut = { k: 'lampu', naik: false };
+function renderTabel() {
+  const tbody = document.querySelector('#tabelDesa tbody');
+  tbody.innerHTML = '';
+  const baris = [...PER_JALAN].sort((a, b) => {
+    const cmp = a[urut.k] < b[urut.k] ? -1 : (a[urut.k] > b[urut.k] ? 1 : 0);
+    return urut.naik ? cmp : -cmp;
+  });
+  baris.forEach(d => {
+    const tr = document.createElement('tr');
+    tr.className = 'baris-desa';
+    tr.innerHTML = `<td>${d.nama} <span style="color:${WARNA_JALAN[d.kelas]};font-size:10px">&#9632;</span></td>
+      <td class="ka">${fmt1(d.km)}</td><td class="ka">${fmt(d.lampu)}</td><td class="ka">${d.panel}</td>`;
+    tr.onclick = () => fokusJalan(d.nama);
+    tbody.appendChild(tr);
+  });
+}
+document.querySelectorAll('#tabelDesa th').forEach(th => {
+  th.onclick = () => {
+    const k = th.dataset.k;
+    urut = { k, naik: urut.k === k ? !urut.naik : false };
+    renderTabel();
+  };
+});
+
+function fokusJalan(nama) {
+  const ruas = KONTEKS.ruas.filter(r => r.nama === nama);
+  if (!ruas.length) return;
+  const b = L.latLngBounds(ruas.flatMap(r => r.line.map(c => [c[1], c[0]])));
+  peta.fitBounds(b.pad(0.15));
+}
+
+// legenda
+document.getElementById('legenda').innerHTML = `
+  <div class="item"><span class="diamon"></span>Panel PHB-PJU (KWH meter P3)</div>
+  <div class="item"><span class="garis" style="background:#155e75;opacity:.6"></span>Jaringan kabel TIC</div>
+  <div class="item"><span class="garis" style="background:${WARNA_JALAN.arteri}"></span>Jalan arteri (berhadapan, 40 m)</div>
+  <div class="item"><span class="garis" style="background:${WARNA_JALAN.kolektor}"></span>Jalan kolektor (selang-seling, 32 m)</div>
+  <div class="item"><span class="garis" style="background:${WARNA_JALAN.lokal}"></span>Jalan lokal (satu sisi, 28 m)</div>
+  <div class="item"><span class="garis" style="background:${WARNA_JALAN.lingkungan}"></span>Jalan lingkungan (satu sisi, 26 m)</div>
+  <div class="item"><span class="swatch" style="background:rgba(217,164,65,.4)"></span>Kawasan permukiman (pola ruang)</div>
+  <div class="item"><span class="garis" style="background:#4b8bb5;height:2px"></span>Sungai</div>`;
+
+// catatan
+const a = STATISTIK.asumsi;
+const t = STATISTIK.topologi;
+const bi = STATISTIK.biaya;
+document.getElementById('catatanAsumsi').innerHTML =
+  `<b>Landasan.</b> Permenhub PM 27/2018 & SNI 7391:2008 — jarak antar tiang
+   3&ndash;4 &times; tinggi tiang: lokal/lingkungan H ${a.kelas.lokal.tinggi_m}&ndash;${a.kelas.lingkungan.tinggi_m} m
+   (jarak ${a.kelas.lingkungan.jarak_m}&ndash;${a.kelas.lokal.jarak_m} m, satu sisi),
+   kolektor H ${a.kelas.kolektor.tinggi_m} m (32 m, selang-seling),
+   arteri H ${a.kelas.arteri.tinggi_m} m (40 m, berhadapan).
+   Jarak diperapat ${a.densifikasi_persen}% di simpangan (radius ${a.radius_simpangan_m} m)
+   dan tikungan tajam (&ge;25&deg;).<br><br>
+   <b>Topologi.</b> Panel PHB-PJU maks. ${a.maks_run_panel_m} m jaringan per arah, 1 KWH meter P3 per panel.
+   Kabel TIC 2&times;10 mm&sup2; (naik 2&times;16 bila perlu) &mdash; ${t.kabel_2x16} panel perlu 2&times;16.
+   Drop maks jaringan ${fmt1(t.drop_maks_pct)}% (batas 5%). Panjang kabel ${fmt1(t.panjang_jaringan_km)} km.
+   ${t.kandidat_pjuts} panel berstatus kandidat PJUTS (jauh dari permukiman, perlu survei JTR).<br><br>
+   <b>Biaya & energi (indikatif).</b> Investasi Rp ${fmt(bi.investasi_total_rp)}
+   (tiang ${fmt(bi.tiang_lampu_rp)}, panel ${fmt(bi.panel_phb_rp)}, kabel ${fmt(bi.kabel_rp)}).
+   Listrik meterisasi Rp ${fmt(bi.listrik_meterisasi_tahunan_rp)}/th (${fmt(bi.kwh_per_tahun)} kWh,
+   ${a.jam_nyala} jam/malam) vs abonemen Rp ${fmt(bi.listrik_abonemen_tahunan_rp)}/th
+   (${a.jam_abonemen_bulan} jam/bln flat).<br><br>
+   <b>Data.</b> SIMTARU Kab. Banjarnegara via github.com/Noisesless/exposedland +
+   jalan OpenStreetMap (potongan di dalam batas desa). Usulan otomatis utk eksperimen —
+   bukan DED final; lokasi panel menunggu survei trafo/JTR PLN, pembumian &le;5 &Omega;, dan
+   verifikasi lapangan (pohon, tikungan, jembatan).`;
+
+L.control.layers(basemaps, {
+  'Batas desa': layerBatas,
+  'Kawasan permukiman': layerPerm,
+  'Sungai': layerSungai,
+  'Panel PHB-PJU': layerPanel,
+  'Jaringan kabel': layerKabel,
+  'Titik lampu': lampuAktif
+}, { position: 'topright', collapsed: true }).addTo(peta);
+
+document.getElementById('tutupPanel').onclick = () => document.body.classList.add('panel-sembunyi');
+document.getElementById('tombolPanel').onclick = () => document.body.classList.remove('panel-sembunyi');
+document.getElementById('tombol3d').onclick = () => { window.location.href = 'http://127.0.0.1:8767/'; };
+
+const span = document.createElement('div');
+span.className = 'sub';
+span.style.marginTop = '8px';
+span.innerHTML = 'Titik tampil: <b id="hitungTampil">…</b> dari ' + fmt(LAMPU.length) +
+  ' &middot; <span style="color:' + WARNA_PRIO.TINGGI + '">tinggi</span> ' +
+  fmt(LAMPU.filter(l => l.prioritas === 'TINGGI').length) +
+  ' &middot; <span style="color:' + WARNA_PRIO.SEDANG + '">sedang</span> ' +
+  fmt(LAMPU.filter(l => l.prioritas === 'SEDANG').length) +
+  ' &middot; <span style="color:' + WARNA_PRIO.RENDAH + '">rendah</span> ' +
+  fmt(LAMPU.filter(l => l.prioritas === 'RENDAH').length);
+document.querySelector('.kepala').appendChild(span);
+
+gambarLampu();
+renderTabel();
+</script>
+</body>
+</html>
+"""
+
+if __name__ == "__main__":
+    main()

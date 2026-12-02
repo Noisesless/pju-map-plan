@@ -1,0 +1,137 @@
+{
+  "desa": "Desa Bandingan",
+  "kecamatan": "Bawang",
+  "kabupaten": "Banjarnegara",
+  "panjang_jalan_km": 10.25,
+  "jumlah_lampu": 383,
+  "jumlah_panel": 46,
+  "per_kelas": {
+    "arteri": {
+      "nama": "Arteri",
+      "km": 0.26,
+      "lampu": 8,
+      "watt": 800
+    },
+    "kolektor": {
+      "nama": "Kolektor",
+      "km": 0.36,
+      "lampu": 12,
+      "watt": 860
+    },
+    "lingkungan": {
+      "nama": "Lingkungan/desa",
+      "km": 0.24,
+      "lampu": 9,
+      "watt": 360
+    },
+    "lokal": {
+      "nama": "Lokal",
+      "km": 9.39,
+      "lampu": 354,
+      "watt": 21930
+    }
+  },
+  "per_jalan": {
+    "Jalan Arteri Primer": {
+      "kelas": "arteri",
+      "km": 0.26,
+      "lampu": 8,
+      "panel": 2
+    },
+    "Jalan residential": {
+      "kelas": "lokal",
+      "km": 8.11,
+      "lampu": 307,
+      "panel": 39
+    },
+    "Jalan service": {
+      "kelas": "lingkungan",
+      "km": 0.24,
+      "lampu": 9,
+      "panel": 1
+    },
+    "Jalan tertiary": {
+      "kelas": "kolektor",
+      "km": 0.36,
+      "lampu": 12,
+      "panel": 1
+    },
+    "Jalan unclassified": {
+      "kelas": "lokal",
+      "km": 1.28,
+      "lampu": 47,
+      "panel": 3
+    }
+  },
+  "asumsi": {
+    "landasan": "Permenhub PM 27/2018, SNI 7391:2008, PUIL 2011",
+    "kelas": {
+      "arteri": {
+        "jarak_m": 40.0,
+        "tinggi_m": 10.0,
+        "watt": 100,
+        "penempatan": "staggered"
+      },
+      "kolektor": {
+        "jarak_m": 32.0,
+        "tinggi_m": 8.0,
+        "watt": 70,
+        "penempatan": "staggered"
+      },
+      "lokal": {
+        "jarak_m": 28.0,
+        "tinggi_m": 7.0,
+        "watt": 60,
+        "penempatan": "satu"
+      },
+      "lingkungan": {
+        "jarak_m": 26.0,
+        "tinggi_m": 6.5,
+        "watt": 40,
+        "penempatan": "satu"
+      }
+    },
+    "densifikasi_persen": 50,
+    "radius_simpangan_m": 30.0,
+    "offset_tiang_m": {
+      "arteri": 5.0,
+      "kolektor": 4.0,
+      "lokal": 2.5,
+      "lingkungan": 2.5
+    },
+    "maks_run_panel_m": 650.0,
+    "faktor_daya": 0.95,
+    "kabel_ohm_per_km": {
+      "2x10": 3.66,
+      "2x16": 2.3
+    },
+    "drop_maks_pct": 5.0,
+    "jam_nyala": 11,
+    "jam_abonemen_bulan": 360,
+    "tarif_kwh_rp": 1445.0,
+    "biaya_titik_rp": 13000000.0,
+    "biaya_panel_rp": 20000000.0,
+    "biaya_kabel_per_m_rp": 25000.0
+  },
+  "topologi": {
+    "panjang_jaringan_km": 9.08,
+    "drop_maks_pct": 1.99,
+    "kabel_2x16": 0,
+    "kandidat_pjuts": 0
+  },
+  "biaya": {
+    "investasi_total_rp": 6125900000,
+    "tiang_lampu_rp": 4979000000,
+    "panel_phb_rp": 920000000,
+    "kabel_rp": 226900000,
+    "listrik_meterisasi_tahunan_rp": 138950116,
+    "listrik_abonemen_tahunan_rp": 157374189,
+    "kwh_per_tahun": 96159
+  },
+  "total": {
+    "daya_total_watt": 23950,
+    "daya_total_va": 25211,
+    "kwh_per_tahun": 96159,
+    "biaya_investasi_rp": 6125900000
+  }
+}

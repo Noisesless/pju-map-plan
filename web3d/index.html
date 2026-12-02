@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PJU Desa Bandingan — Peta 3D</title>
+<style>
+  :root {
+    --panel: rgba(18, 22, 28, .88); --garis: rgba(255,255,255,.12);
+    --tinta: #e8e4da; --lembut: #9aa3ad; --aksen: #e0b84a; --teal: #2dd4bf;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden;
+    font-family: "Segoe UI", system-ui, sans-serif; color: var(--tinta); background: #0b0f14; }
+  #kanvas { position: absolute; inset: 0; display: block; }
+
+  .kaca {
+    position: absolute; z-index: 10; background: var(--panel); border: 1px solid var(--garis);
+    border-radius: 12px; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  }
+
+  /* panel kontrol */
+  #kontrol { left: 14px; top: 14px; bottom: 14px; width: 300px; max-width: calc(100% - 28px);
+    display: flex; flex-direction: column; overflow: hidden; }
+  #kontrol .kepala { padding: 15px 16px 11px; border-bottom: 1px solid var(--garis); }
+  #kontrol h1 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+  #kontrol .sub { margin-top: 2px; font-size: 11.5px; color: var(--lembut); }
+  .cips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .cip { background: rgba(255,255,255,.05); border: 1px solid var(--garis); border-radius: 7px;
+    padding: 4px 8px; font-size: 11px; line-height: 1.25; color: var(--lembut); }
+  .cip b { display: block; font-size: 13px; color: var(--tinta); font-weight: 600; }
+
+  #kontrol .isi { flex: 1; overflow-y: auto; padding: 12px 16px; }
+  #kontrol .isi::-webkit-scrollbar { width: 7px; }
+  #kontrol .isi::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 4px; }
+
+  .bagian { margin-bottom: 15px; }
+  .bagian h2 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em;
+    color: var(--lembut); margin: 0 0 7px; }
+
+  .lapis { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .lapis label { display: flex; align-items: center; gap: 7px; font-size: 12.5px; cursor: pointer;
+    padding: 5px 8px; border: 1px solid var(--garis); border-radius: 7px; user-select: none;
+    background: rgba(255,255,255,.03); }
+  .lapis label:hover { background: rgba(255,255,255,.07); }
+  .lapis input { accent-color: var(--teal); }
+  .swatch-kelas { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+
+  .slider { display: flex; align-items: center; gap: 10px; font-size: 12.5px; margin: 7px 0; }
+  .slider span.nilai { min-width: 38px; text-align: right; color: var(--lembut); font-variant-numeric: tabular-nums; }
+  .slider input { flex: 1; accent-color: var(--teal); }
+
+  .tombol { display: flex; gap: 7px; flex-wrap: wrap; }
+  .tombol button { flex: 1 1 44%; cursor: pointer; font-size: 12.5px; padding: 8px 6px;
+    border: 1px solid var(--garis); border-radius: 8px; background: rgba(255,255,255,.06);
+    color: var(--tinta); }
+  .tombol button:hover { background: rgba(255,255,255,.11); }
+  .tombol button.aktif { background: var(--teal); border-color: var(--teal); color: #062a26; font-weight: 600; }
+
+  .legenda { font-size: 12px; display: grid; gap: 5px; color: var(--lembut); }
+  .legenda .item { display: flex; align-items: center; gap: 8px; }
+
+  .catatan { font-size: 11px; color: var(--lembut); line-height: 1.5; }
+  .catatan b { color: var(--tinta); }
+
+  #tutupKontrol { position: absolute; right: 10px; top: 10px; border: 0; background: none;
+    color: var(--lembut); font-size: 17px; cursor: pointer; }
+  #bukaKontrol { left: 14px; top: 14px; padding: 9px 13px; font-size: 13px; cursor: pointer;
+    color: var(--tinta); background: var(--panel); border: 1px solid var(--garis);
+    border-radius: 10px; display: none; }
+  body.panel-sembunyi #bukaKontrol { display: block; }
+  body.panel-sembunyi #kontrol { display: none; }
+
+  /* kartu info klik */
+  #info { right: 14px; bottom: 14px; width: 300px; padding: 13px 15px; display: none; }
+  #info.tampil { display: block; }
+  #info .judul { font-weight: 650; font-size: 13.5px; margin-bottom: 6px; }
+  #info table { width: 100%; font-size: 12px; border-collapse: collapse; }
+  #info td { padding: 2px 0; }
+  #info td:first-child { color: var(--lembut); padding-right: 10px; }
+  #info .tutup { position: absolute; right: 9px; top: 7px; border: 0; background: none;
+    color: var(--lembut); font-size: 15px; cursor: pointer; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10.5px;
+    font-weight: 600; color: #08120e; }
+
+  /* kompas & skala */
+  #kompas { right: 14px; top: 14px; width: 64px; height: 64px; display: flex;
+    align-items: center; justify-content: center; font-size: 11px; color: var(--lembut); }
+  #kompas .jarum { width: 2px; height: 40px; background: linear-gradient(#ff5b45 45%, #cfd6dd 45%);
+    position: relative; }
+  #kompas .u { position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    color: #ff8a7a; font-weight: 700; font-size: 11px; }
+
+  #muat { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; background: #0b0f14; }
+  #muat .putar { width: 34px; height: 34px; border: 3px solid rgba(255,255,255,.15);
+    border-top-color: var(--teal); border-radius: 50%; animation: put 0.9s linear infinite; }
+  @keyframes put { to { transform: rotate(360deg); } }
+  #muat p { margin: 0; font-size: 13px; color: var(--lembut); }
+
+  .petunjuk { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 5; font-size: 11.5px; color: rgba(232,228,218,.75); background: rgba(10,14,18,.55);
+    padding: 6px 14px; border-radius: 999px; pointer-events: none; }
+
+  @media (max-width: 640px) { #kontrol { width: calc(100% - 28px); } }
+</style>
+</head>
+<body>
+<canvas id="kanvas"></canvas>
+
+<button id="bukaKontrol" class="kaca">&#9776;&nbsp; Kontrol</button>
+<aside id="kontrol" class="kaca">
+  <div class="kepala">
+    <button id="tutupKontrol" title="Sembunyikan">&times;</button>
+    <h1>PJU Desa Bandingan — 3D</h1>
+    <div class="sub">Kec. Bawang, Banjarnegara &middot; visualisasi topologi &middot; Three.js</div>
+    <div class="cips" id="cips"></div>
+  </div>
+  <div class="isi">
+    <div class="bagian">
+      <h2>Lapisan</h2>
+      <div class="lapis" id="lapisan"></div>
+    </div>
+    <div class="bagian">
+      <h2>Parameter visual</h2>
+      <div class="slider"><span>Relief &times;</span><input type="range" id="slRelief" min="1" max="4" step="0.5" value="2.5"><span class="nilai" id="vRelief">2.5</span></div>
+      <div class="slider"><span>Radius cahaya</span><input type="range" id="slRadius" min="0.5" max="2" step="0.1" value="1"><span class="nilai" id="vRadius">1.0</span></div>
+    </div>
+    <div class="bagian">
+      <h2>Aksi</h2>
+      <div class="tombol">
+        <button id="btnMalam" class="aktif">&#127769; Malam</button>
+        <button id="btnPutar">&#128260; Rotasi</button>
+        <button id="btnReset">&#127968; Reset</button>
+        <button id="btnFoto">&#128247; Foto</button>
+        <button id="btnBasemap">&#128752; Basemap: Satelit</button>
+        <button id="btnPeta2d">&#128506; Peta 2D</button>
+      </div>
+    </div>
+    <div class="bagian">
+      <h2>Legenda</h2>
+      <div class="legenda" id="legenda"></div>
+    </div>
+    <div class="bagian catatan">
+      <b>Cara pakai.</b> Seret = putar, gulir = zoom, klik kanan = geser.
+      Klik tiang lampu atau panel PHB untuk detail. Model relief dari DEM SRTM
+      (tile terrarium AWS); tekstur tanah citra satelit ESRI. Pohon dari dataset
+      3D repo <i>exposedland</i>. Ini visualisasi eksperimen, bukan DED.
+    </div>
+  </div>
+</aside>
+
+<div id="kompas" class="kaca"><div class="jarum" id="jarumKompas"></div><div class="u">U</div></div>
+
+<div id="info" class="kaca">
+  <button class="tutup" id="tutupInfo">&times;</button>
+  <div class="judul" id="infoJudul"></div>
+  <table id="infoTabel"></table>
+</div>
+
+<div class="petunjuk">Seret untuk memutar &middot; gulir untuk zoom &middot; klik tiang/panel untuk detail</div>
+
+<div id="muat"><div class="putar"></div><p id="muatTeks">Memuat data peta 3D…</p></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="app3d.js"></script>
+</body>
+</html>

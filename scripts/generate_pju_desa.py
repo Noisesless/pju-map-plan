@@ -1,0 +1,1021 @@
+"""
+Generator PJU skala DESA — Desa Bandingan, Kec. Bawang, Kab. Banjarnegara.
+
+Sumber data:
+  - SIMTARU via github.com/Noisesless/exposedland: batas desa, pola ruang
+    (permukiman), sungai, arteri (transportasi_simtaru.geojson).
+  - OpenStreetMap (scripts/ambil_osm.py): jalan desa/lingkungan/service —
+    melengkapi SIMTARU yang hanya memuat jalan berklasifikasi.
+
+Aturan (input pengguna):
+  - Permenhub PM 27/2018 & SNI 7391:2008 — jarak = 3-4 x tinggi tiang:
+      jalan lokal/lingkungan  H 6-7 m  -> 25-35 m, satu sisi
+      jalan kolektor          H 7-9 m  -> 30-40 m, selang-seling
+      jalan arteri            H 9-12 m -> 35-50 m, selang-seling zig-zag
+      (tanpa lampu berhadapan — aturan pengguna: lampu selalu zig-zag
+       kanan-kiri sepanjang jalan demi efisiensi penerangan)
+  - Jarak diperapat 50% di simpangan & tikungan tajam (>25 derajat).
+  - Panel PHB-PJU maks. 650 m jaringan per arah; 1 KWH meter per panel
+    (meterisasi P3). Drop ujung maks. 5% (TIC 2x10, naik 2x16 bila lewat).
+
+Output: pju_bandingan.geojson, panel_phb_pju.geojson, jaringan_kabel.geojson,
+        ringkasan_titik.csv, statistik.json, konteks_peta.json.
+"""
+
+import csv
+import json
+import math
+import os
+import sys
+from collections import Counter, defaultdict
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data_input")
+OUT = os.path.join(ROOT, "output")
+
+# --- parameter eksperimen ---------------------------------------------------
+KELAS_OSM = {
+    "primary":        {"kode": "kolektor",    "watt": 70, "jarak": 32.0, "tinggi": 8.0,  "sisi": "staggered"},
+    "secondary":      {"kode": "kolektor",    "watt": 70, "jarak": 32.0, "tinggi": 8.0,  "sisi": "staggered"},
+    "tertiary":       {"kode": "kolektor",    "watt": 70, "jarak": 32.0, "tinggi": 8.0,  "sisi": "staggered"},
+    "unclassified":   {"kode": "lokal",       "watt": 60, "jarak": 28.0, "tinggi": 7.0,  "sisi": "satu"},
+    "residential":    {"kode": "lokal",       "watt": 60, "jarak": 28.0, "tinggi": 7.0,  "sisi": "satu"},
+    "living_street":  {"kode": "lokal",       "watt": 60, "jarak": 28.0, "tinggi": 7.0,  "sisi": "satu"},
+    "service":        {"kode": "lingkungan",  "watt": 40, "jarak": 26.0, "tinggi": 6.5,  "sisi": "satu"},
+    "track":          {"kode": "lingkungan",  "watt": 40, "jarak": 26.0, "tinggi": 6.5,  "sisi": "satu"},
+}
+KELAS_SIMTARU = {"Jalan Arteri Primer": {"kode": "arteri", "watt": 100, "jarak": 40.0, "tinggi": 10.0, "sisi": "staggered"}}
+NAMA_KELAS = {"arteri": "Arteri", "kolektor": "Kolektor", "lokal": "Lokal",
+              "lingkungan": "Lingkungan/desa"}
+
+# Offset tiang dari garis tengah jalan, per kelas. Penempatan selang-seling
+# (zig-zag kiri-kanan, tak ada lampu berhadapan); jalan lokal/lingkungan satu
+# sisi konsisten sepanjang rantai.
+OFFSET_TIANG = {"arteri": 5.0, "kolektor": 4.0, "lokal": 2.5, "lingkungan": 2.5}
+ZONA_SIMPANG = 30.0         # radius diperapat di simpangan (skala desa)
+ZONA_TIKUNGAN_DEG = 25.0
+FAKTOR_DENSIFIKASI = 0.5
+JARAK_PERTEMUAN = 10.0      # jarak antar-ruas dianggap bertemu
+JUMLAH_SISI_SISIH = 1
+MAKS_RUN_PANEL = 650.0
+MIN_PART_M = 25.0           # buang potongan jalan terlalu pendek
+FAKTOR_DAYA = 0.95
+TEGANGAN = 220.0
+R_LOOP_OHM_KM = {"2x10": 3.66, "2x16": 2.30}
+DROP_MAKS_PCT = 5.0
+JAM_NYALA = 11
+JAM_ABONEMEN_BULAN = 360
+HARGA_KWH = 1445.0
+BIAYA_TITIK = 13_000_000.0
+BIAYA_PANEL = 20_000_000.0
+BIAYA_KABEL_PER_M = 25_000.0
+
+# ---------------------------------------------------------------------------
+# Geometri dasar
+# ---------------------------------------------------------------------------
+KX, KY = 111_320.0, 110_574.0
+
+
+def kx_lat(lat):
+    return KX * math.cos(math.radians(lat))
+
+
+def haversine(a, b):
+    lon1, lat1, lon2, lat2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = (math.sin((lat2 - lat1) / 2) ** 2
+         + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2)
+    return 2 * 6_371_000 * math.asin(math.sqrt(h))
+
+
+def panjang_garis(pts):
+    return sum(haversine(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+
+
+def titik_dalam_ring(x, y, ring):
+    dalam = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i][0], ring[i][1]
+        xj, yj = ring[j][0], ring[j][1]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            dalam = not dalam
+        j = i
+    return dalam
+
+
+def siapkan_poligon(geom):
+    t = geom["type"]
+    if t == "Polygon":
+        return [geom["coordinates"]]
+    if t == "MultiPolygon":
+        return geom["coordinates"]
+    return []
+
+
+def bbox_rings(rings):
+    xs = [c[0] for c in rings]
+    ys = [c[1] for c in rings]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+class LayerPoligon:
+    def __init__(self, geoms):
+        self.items = []
+        for geom in geoms:
+            for poly in siapkan_poligon(geom):
+                self.items.append((poly, bbox_rings(poly[0])))
+
+    def dalam(self, lon, lat):
+        for poly, bb in self.items:
+            if bb[0] <= lon <= bb[2] and bb[1] <= lat <= bb[3]:
+                if titik_dalam_ring(lon, lat, poly[0]):
+                    return True
+        return False
+
+
+def muat(nama):
+    with open(os.path.join(DATA, nama), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def jarak_titik_ke_garis(p, pts):
+    kx_ = kx_lat(p[1])
+    px, py = p[0] * kx_, p[1] * KY
+    best = float("inf")
+    for i in range(len(pts) - 1):
+        ax, ay = pts[i][0] * kx_, pts[i][1] * KY
+        bx, by = pts[i + 1][0] * kx_, pts[i + 1][1] * KY
+        vx, vy = bx - ax, by - ay
+        L2 = vx * vx + vy * vy
+        t = 0.0 if L2 < 1e-9 else max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / L2))
+        d = math.hypot(px - (ax + t * vx), py - (ay + t * vy))
+        if d < best:
+            best = d
+    return best
+
+
+def potong_ke_dalam(pts, layer_desa):
+    """Pecah polyline jadi bagian-bagian yang berada di dalam desa."""
+    bagian = []
+    sekarang = []
+    for i in range(len(pts) - 1):
+        mid = ((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2)
+        if layer_desa.dalam(*mid):
+            if not sekarang:
+                sekarang = [pts[i]]
+            sekarang.append(pts[i + 1])
+        elif sekarang:
+            bagian.append(sekarang)
+            sekarang = []
+    if sekarang:
+        bagian.append(sekarang)
+    return [b for b in bagian if panjang_garis(b) >= MIN_PART_M]
+
+
+def tandai_tikungan(pts, ambang_deg=ZONA_TIKUNGAN_DEG):
+    flags = [False] * max(0, len(pts) - 1)
+    if len(pts) < 3:
+        return flags
+
+    def arah(a, b):
+        return (b[0] - a[0], b[1] - a[1])
+    for i in range(1, len(pts) - 1):
+        d1 = arah(pts[i - 1], pts[i])
+        d2 = arah(pts[i], pts[i + 1])
+        L1 = math.hypot(*d1)
+        L2 = math.hypot(*d2)
+        if L1 < 1e-12 or L2 < 1e-12:
+            continue
+        cos_t = max(-1.0, min(1.0, (d1[0] * d2[0] + d1[1] * d2[1]) / (L1 * L2)))
+        if math.degrees(math.acos(cos_t)) >= ambang_deg:
+            flags[i - 1] = True
+            flags[i] = True
+    return flags
+
+
+def _indeks_segmen(cum, s):
+    lo, hi = 0, len(cum) - 2
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if cum[mid] <= s:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
+def langkah_di(part, s_lokal):
+    """Langkah lampu pada chainage lokal s: jarak kelas ruas, diperapat 50%
+    di tikungan tajam (flag per segmen). Simpangan ditangani terpisah lewat
+    pos lampu tambahan tepat di titik temu jalan."""
+    jarak = part["kelas"]["jarak"]
+    seg_i = _indeks_segmen(part["cum"], min(s_lokal, part["total"]))
+    if part["flags"][seg_i]:
+        return jarak * FAKTOR_DENSIFIKASI, "tikungan", seg_i
+    return jarak, "normal", seg_i
+
+
+def titik_di(part, s_lokal):
+    """Interpolasi (lon, lat, dx, dy) pada chainage lokal s."""
+    seg_i = _indeks_segmen(part["cum"], min(s_lokal, part["total"]))
+    seg = part["cum"][seg_i + 1] - part["cum"][seg_i]
+    t = 0.0 if seg < 1e-9 else (s_lokal - part["cum"][seg_i]) / seg
+    a, b = part["pts"][seg_i], part["pts"][seg_i + 1]
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t,
+            b[0] - a[0], b[1] - a[1])
+
+
+# ---------------------------------------------------------------------------
+# Topologi jaringan: rantai jalan -> panel PHB-PJU -> kabel & drop
+# ---------------------------------------------------------------------------
+def kunci_node(p, toleransi=15.0):
+    """Kunci simpul jaringan (dedupe jarak dekat) via grid."""
+    step = toleransi / 111_320.0
+    return (round(p[1] / step), round(p[0] / step))
+
+
+def bangun_rantai(parts):
+    """Gabungkan potongan jalan jadi rantai maksimal melalui simpul bersama.
+
+    Return: list rantai. Tiap rantai: {"urut": [(idx_part, maju: bool)],
+            "total": panjang m}. Orientasi dipilih agar ujung bersambung.
+    """
+    node_of = []
+    adjacency = defaultdict(list)
+    for i, part in enumerate(parts):
+        ka = kunci_node(part["pts"][0])
+        kb = kunci_node(part["pts"][-1])
+        node_of.append((ka, kb))
+        adjacency[ka].append((i, "awal"))
+        adjacency[kb].append((i, "akhir"))
+    derajat = Counter()
+    for ka, kb in node_of:
+        derajat[ka] += 1
+        derajat[kb] += 1
+    terpakai = [False] * len(parts)
+
+    def ujung_lain(i_part, dari_kunci):
+        ka, kb = node_of[i_part]
+        return kb if dari_kunci == ka else ka
+
+    rantai = []
+    urutan_mulai = ([n for n, d in derajat.items() if d == 1] + list(derajat.keys()))
+    for mulai in urutan_mulai:
+        for (p0, _) in adjacency[mulai]:
+            if terpakai[p0]:
+                continue
+            terpakai[p0] = True
+            urut = [(p0, node_of[p0][0] == mulai)]  # maju jika mulai == ujung awal
+            kini = ujung_lain(p0, mulai)
+            while derajat.get(kini, 0) == 2:
+                lanjut = None
+                for (pj, _) in adjacency[kini]:
+                    if pj != urut[-1][0] and not terpakai[pj]:
+                        lanjut = pj
+                        break
+                if lanjut is None:
+                    break
+                terpakai[lanjut] = True
+                urut.append((lanjut, node_of[lanjut][0] == kini))
+                kini = ujung_lain(lanjut, kini)
+            rantai.append({"urut": urut})
+    # panjang tiap rantai
+    for r in rantai:
+        total = 0.0
+        for i, maju in r["urut"]:
+            total += parts[i]["total"]
+        r["total"] = total
+    return rantai
+
+
+def offset_rantai(r, parts):
+    """Chainage awal tiap part dalam rantai + orientasi (maju?).
+
+    Return: dict {idx_part: (idx_part, chainage_awal, maju)}
+    """
+    hasil = {}
+    dasar = 0.0
+    for i, maju in r["urut"]:
+        hasil[i] = (i, dasar, maju)
+        dasar += parts[i]["total"]
+    return hasil
+
+
+def rantai_road(parts):
+    """Kelompokkan potongan per JALAN (satu nama + kelas) dan urutkan jadi
+    rantai berurutan ujung-ke-ujung.
+
+    Unit penempatan lampu adalah jalan itu sendiri, bukan rantai jaringan
+    (yang terpotong di simpang berderajat > 2): grid lampu jalan arteri harus
+    menerus melewati sambungan antar-potongan, kalau tidak jarak lampu
+    melompat di setiap sambungan.
+    """
+    kel = defaultdict(list)
+    for i, p in enumerate(parts):
+        kel[(p["nama"], p["kelas"]["kode"])].append(i)
+    hasil = []
+    for kunci in sorted(kel):
+        sisa = set(kel[kunci])
+        while sisa:
+            i0 = min(sisa)
+            urut = [(i0, True)]
+            sisa.discard(i0)
+            berubah = True
+            while berubah:
+                berubah = False
+                # perpanjang ke depan: ujung terakhir rantai
+                u = urut[-1]
+                ujung = parts[u[0]]["pts"][-1] if u[1] else parts[u[0]]["pts"][0]
+                for j in sorted(sisa):
+                    cocok = None
+                    if haversine(ujung, parts[j]["pts"][0]) <= JARAK_PERTEMUAN:
+                        cocok = True
+                    elif haversine(ujung, parts[j]["pts"][-1]) <= JARAK_PERTEMUAN:
+                        cocok = False
+                    if cocok is not None:
+                        urut.append((j, cocok))
+                        sisa.discard(j)
+                        berubah = True
+                        break
+                if berubah:
+                    continue
+                # perpanjang ke belakang: ujung awal rantai
+                u = urut[0]
+                ujung = parts[u[0]]["pts"][0] if u[1] else parts[u[0]]["pts"][-1]
+                for j in sorted(sisa):
+                    cocok = None
+                    if haversine(ujung, parts[j]["pts"][-1]) <= JARAK_PERTEMUAN:
+                        cocok = True
+                    elif haversine(ujung, parts[j]["pts"][0]) <= JARAK_PERTEMUAN:
+                        cocok = False
+                    if cocok is not None:
+                        urut.insert(0, (j, cocok))
+                        sisa.discard(j)
+                        berubah = True
+                        break
+            hasil.append({"urut": urut})
+    return hasil
+
+
+def titik_terdekat(p, part):
+    """(jarak_m, chainage_m) titik p ke polyline part, dalam meter lokal."""
+    pts, cum = part["pts"], part["cum"]
+    kx_ = kx_lat(sum(q[1] for q in pts) / len(pts))
+    px, py = p[0] * kx_, p[1] * KY
+    terbaik = (float("inf"), 0.0)
+    for k in range(len(pts) - 1):
+        ax, ay = pts[k][0] * kx_, pts[k][1] * KY
+        bx, by = pts[k + 1][0] * kx_, pts[k + 1][1] * KY
+        dx, dy = bx - ax, by - ay
+        L2 = dx * dx + dy * dy
+        t = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L2))
+        d = math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+        if d < terbaik[0]:
+            terbaik = (d, cum[k] + t * (cum[k + 1] - cum[k]))
+    return terbaik
+
+
+def potong_segmen(a1, a2, b1, b2):
+    """Irisan dua segmen (meter lokal) -> (titik, t_a, t_b) atau None."""
+    kx_ = kx_lat((a1[1] + a2[1] + b1[1] + b2[1]) / 4)
+    ax, ay = a1[0] * kx_, a1[1] * KY
+    bx, by = a2[0] * kx_, a2[1] * KY
+    cx, cy = b1[0] * kx_, b1[1] * KY
+    ex, ey = b2[0] * kx_, b2[1] * KY
+    r_x, r_y = bx - ax, by - ay
+    s_x, s_y = ex - cx, ey - cy
+    den = r_x * s_y - r_y * s_x
+    if abs(den) < 1e-12:
+        return None
+    t = ((cx - ax) * s_y - (cy - ay) * s_x) / den
+    u = ((cx - ax) * r_y - (cy - ay) * r_x) / den
+    if -1e-9 <= t <= 1 + 1e-9 and -1e-9 <= u <= 1 + 1e-9:
+        return ((ax + t * r_x) / kx_, (ay + t * r_y) / KY, t, u)
+    return None
+
+
+def chain_rantai_dari_lampu(lampu, part_offsets, parts):
+    """Chainage lampu dalam koordinat rantai."""
+    i, dasar, maju = part_offsets[lampu["part_i"]]
+    lokal = lampu["chain_m"]
+    return dasar + (lokal if maju else parts[i]["total"] - lokal)
+
+
+def susun_panel(panjang_total):
+    n = max(1, math.ceil(panjang_total / MAKS_RUN_PANEL))
+    return [(k + 0.5) * panjang_total / n for k in range(n)]
+
+
+def hitung_grup(lampu_grup, chain_panel, latlon_panel, r_loop):
+    kiri = sorted([l for l in lampu_grup if l["chain_m"] < chain_panel],
+                  key=lambda l: -l["chain_m"])
+    kanan = sorted([l for l in lampu_grup if l["chain_m"] >= chain_panel],
+                   key=lambda l: l["chain_m"])
+    total_drop_v = 0.0
+    kabel_m = 0.0
+    polylines = []
+    for cabang in (kiri, kanan):
+        if not cabang:
+            continue
+        arus_span = sum(l["ampere"] for l in cabang)
+        posisi_sebelum = chain_panel
+        garis = [list(latlon_panel)]
+        for l in cabang:
+            span = abs(l["chain_m"] - posisi_sebelum)
+            total_drop_v += arus_span * (r_loop / 1000.0) * span
+            kabel_m += span
+            arus_span -= l["ampere"]
+            posisi_sebelum = l["chain_m"]
+            garis.append([l["lon"], l["lat"]])
+        polylines.append(garis)
+    return total_drop_v / TEGANGAN * 100.0, kabel_m, polylines
+
+
+def sederhanakan(pts, toleransi_m=4.0):
+    out = [pts[0]]
+    for p in pts[1:]:
+        if haversine(out[-1], p) >= toleransi_m:
+            out.append(p)
+    if out[-1] != pts[-1]:
+        out.append(pts[-1])
+    return out
+
+
+def bulatkan_geom(geom, nd=6):
+    def r(c):
+        return (round(c[0], nd), round(c[1], nd))
+    t = geom["type"]
+    if t == "Polygon":
+        return {"type": t, "coordinates": [[r(c) for c in ring] for ring in geom["coordinates"]]}
+    if t == "MultiPolygon":
+        return {"type": t, "coordinates": [[[r(c) for c in ring] for ring in poly] for poly in geom["coordinates"]]}
+    if t == "LineString":
+        return {"type": t, "coordinates": [r(c) for c in geom["coordinates"]]}
+    return geom
+
+
+# ---------------------------------------------------------------------------
+def main():
+    os.makedirs(OUT, exist_ok=True)
+
+    # --- batas desa ---------------------------------------------------------
+    batas = muat("batas_desa.geojson")
+    layer_desa = LayerPoligon([ft["geometry"] for ft in batas["features"]])
+    nama_desa = (batas["features"][0]["properties"].get("Nama_Desa_")
+                 or batas["features"][0]["properties"].get("NAMOBJ") or "Bandingan")
+    bb = bbox_rings([c for ft in batas["features"]
+                     for poly in siapkan_poligon(ft["geometry"]) for ring in poly for c in ring])
+    print(f"Desa: {nama_desa} | bbox {bb}")
+
+    # --- permukiman ---------------------------------------------------------
+    pola = muat("pola_ruang.geojson")
+    perm_layer = LayerPoligon([ft["geometry"] for ft in pola["features"]
+                               if "Permukiman" in (ft["properties"].get("NAMOBJ") or "")])
+    print(f"Poligon permukiman: {len(perm_layer.items)}")
+
+    # --- kumpulkan ruas -----------------------------------------------------
+    parts = []
+
+    def tambah(pts, kelas, nama, ruas, sumber):
+        cum = [0.0]
+        for i in range(1, len(pts)):
+            cum.append(cum[-1] + haversine(pts[i - 1], pts[i]))
+        parts.append({
+            "kelas": kelas, "nama": nama, "ruas": ruas, "sumber": sumber,
+            "pts": pts, "cum": cum, "total": cum[-1],
+            "flags": tandai_tikungan(pts),
+        })
+
+    # arteri dari SIMTARU (sudah di dalam desa)
+    sim = muat("transportasi_simtaru.geojson")
+    for ft in sim["features"]:
+        nama = ft["properties"].get("NAMOBJ", "")
+        if nama not in KELAS_SIMTARU:
+            continue
+        geoms = ft["geometry"]["coordinates"] if ft["geometry"]["type"] == "MultiLineString" else [ft["geometry"]["coordinates"]]
+        for pts in geoms:
+            for bag in potong_ke_dalam(pts, layer_desa):
+                tambah(bag, KELAS_SIMTARU[nama], nama, ft["properties"].get("REMARK", ""), "SIMTARU")
+
+    # jalan OSM: potong ke dalam desa, klasifikasi, buang yang duplikat arteri
+    osm = muat("jalan_osm.geojson")
+    arteri_pts = [p for part in parts for p in part["pts"]]
+    dibuang_duplikat = 0
+    for ft in osm["features"]:
+        hw = ft["properties"].get("highway", "")
+        if hw not in KELAS_OSM:
+            continue
+        pts = ft["geometry"]["coordinates"]
+        bagian = potong_ke_dalam(pts, layer_desa)
+        if not bagian:
+            continue
+        if hw in ("primary", "secondary", "tertiary") and arteri_pts:
+            sampel = bagian[0][::max(1, len(bagian[0]) // 10)]
+            if min(jarak_titik_ke_garis(p, arteri_pts) for p in sampel) < 12.0:
+                dibuang_duplikat += 1
+                continue
+        kelas = KELAS_OSM[hw]
+        nama_jalan = ft["properties"].get("nama") or f"Jalan {hw}"
+        for bag in bagian:
+            tambah(bag, kelas, nama_jalan, hw, "OSM")
+    print(f"Bagian jalan dalam desa: {len(parts)} | duplikat arteri dibuang: {dibuang_duplikat}")
+
+    # buang potongan yang hampir seluruhnya menindih potongan lain jalan yang
+    # sama (digitalisasi ganda OSM) — tumpang-tindih bikin lampu dobel berjejer
+    def persen_tindih(pts_lain, pts_ini):
+        sampel = pts_ini[::max(1, len(pts_ini) // 12)]
+        dekat = sum(1 for p in sampel if jarak_titik_ke_garis(p, pts_lain) < 6.0)
+        return dekat / max(1, len(sampel))
+
+    sisa_parts = []
+    dibuang_tindih = 0
+    for part in parts:
+        target = None
+        for lain in sisa_parts:
+            if part["nama"] == lain["nama"] and part["kelas"]["kode"] == lain["kelas"]["kode"]:
+                if persen_tindih(lain["pts"], part["pts"]) > 0.7:
+                    target = lain
+                    break
+        if target is None:
+            sisa_parts.append(part)
+        elif part["total"] <= target["total"]:
+            dibuang_tindih += 1
+        else:
+            sisa_parts.remove(target)
+            sisa_parts.append(part)
+            dibuang_tindih += 1
+    if dibuang_tindih:
+        print(f"Potongan tumpang-tindih dibuang: {dibuang_tindih}")
+    parts = sisa_parts
+    print(f"Panjang total: {sum(p['total'] for p in parts) / 1000:.2f} km "
+          f"| per kelas: {dict(Counter(p['kelas']['kode'] for p in parts))}")
+
+    # --- simpangan: perpotongan nyata antar ruas -----------------------------
+    # Satu entri chainage per titik pertemuan (ujung ruas menyentuh badan
+    # ruas lain, atau segmen benar-benar berpotongan). Sampling 8-m yang lama
+    # ikut menandai ruas yang sekadar BERPARALEL < 10 m -> rentetan lampu
+    # 20 m sepanjang ruas paralel itulah yang membuat sebaran menggerombol.
+    zona = defaultdict(list)
+    for i in range(len(parts)):
+        for j in range(len(parts)):
+            if i == j:
+                continue
+            pi, pj = parts[i], parts[j]
+            for uj in (pj["pts"][0], pj["pts"][-1]):
+                d, chain = titik_terdekat(uj, pi)
+                if d <= JARAK_PERTEMUAN:
+                    zona[i].append(chain)
+            for si in range(len(pi["pts"]) - 1):
+                for sj in range(len(pj["pts"]) - 1):
+                    hasil = potong_segmen(pi["pts"][si], pi["pts"][si + 1],
+                                          pj["pts"][sj], pj["pts"][sj + 1])
+                    if not hasil:
+                        continue
+                    _, _, t, u = hasil
+                    zona[i].append(pi["cum"][si] + t * (pi["cum"][si + 1] - pi["cum"][si]))
+                    zona[j].append(pj["cum"][sj] + u * (pj["cum"][sj + 1] - pj["cum"][sj]))
+    # dua simpang dalam 12 m dihitung satu titik temu
+    for i in list(zona):
+        rapat = []
+        for z in sorted(zona[i]):
+            if not rapat or z - rapat[-1] >= 12.0:
+                rapat.append(z)
+        zona[i] = rapat
+    print(f"Simpangan terdeteksi: {sum(len(v) for v in zona.values())}")
+
+    # --- generate titik lampu ----------------------------------------------
+    # Unit penempatan lampu = JALAN utuh (semua potongan satu nama+kelas
+    # dirantai berurutan), bukan rantai jaringan yang terpotong di simpang —
+    # grid lampu menerus melewati sambungan antar-potongan. Empat tahap per
+    # jalan: grid rata -> tambal ruas pendek -> pos simpangan -> zig-zag
+    # kiri-kanan global (tanpa lampu berhadapan).
+    rantai_jalan = rantai_road(parts)
+    rantai_list = bangun_rantai(parts)
+    print(f"Rantai jalan (unit lampu): {len(rantai_jalan)} | Rantai jaringan: {len(rantai_list)}")
+    lampu = []
+    nomor = 0
+
+    def tambah_lampu(part, idx_part, s_lokal, tanda, zona_name, rj, c_global):
+        nonlocal nomor
+        kelas = part["kelas"]
+        lon, lat, dx, dy = titik_di(part, s_lokal)
+        kx_ = kx_lat(lat)
+        mx, my = lon * kx_, lat * KY
+        L = math.hypot(dx, dy)
+        if L > 1e-12:
+            nx, ny = dy / L, -dx / L
+            mx, my = (mx + tanda * nx * OFFSET_TIANG[kelas["kode"]],
+                      my + tanda * ny * OFFSET_TIANG[kelas["kode"]])
+        plon, plat = mx / kx_, my / KY
+        dalam_perm = perm_layer.dalam(plon, plat)
+        if zona_name == "simpangan":
+            prio, watt, alasan = "TINGGI", max(kelas["watt"], 90), "simpangan (pos di titik temu jalan)"
+        elif zona_name == "tikungan":
+            prio, watt, alasan = "TINGGI", kelas["watt"], "tikungan tajam (jarak diperapat 50%)"
+        elif dalam_perm:
+            prio, watt, alasan = "TINGGI", kelas["watt"], "kawasan permukiman"
+        else:
+            best = float("inf")
+            for poly, pbb in perm_layer.items:
+                if pbb[0] - 0.002 <= plon <= pbb[2] + 0.002 and pbb[1] - 0.002 <= plat <= pbb[3] + 0.002:
+                    d = jarak_titik_ke_garis((plon, plat), poly[0])
+                    best = min(best, d)
+            if best <= 100.0:
+                prio, watt, alasan = "SEDANG", kelas["watt"], f"dekat permukiman ({int(best)} m)"
+            else:
+                prio, watt, alasan = "RENDAH", kelas["watt"], "di luar permukiman"
+        if kelas["kode"] == "arteri" and prio != "TINGGI":
+            prio, alasan = "TINGGI", alasan + " + arteri"
+        nomor += 1
+        lampu.append({
+            "id": f"PJU-BDG-{nomor:04d}",
+            "desa": nama_desa,
+            "kelas": kelas["kode"],
+            "nama_jalan": part["nama"],
+            "ruas": part["ruas"] or part["nama"],
+            "sumber": part["sumber"],
+            "prioritas": prio,
+            "watt": watt,
+            "ampere": watt / FAKTOR_DAYA / TEGANGAN,
+            "tinggi_tiang": kelas["tinggi"],
+            "jarak": kelas["jarak"],
+            "rantau_m": round(s_lokal),
+            "zona": zona_name,
+            "sisi": "kanan" if tanda > 0 else "kiri",
+            "alasan": alasan,
+            "part_i": idx_part,
+            "chain_m": s_lokal,
+            "rj": rj,
+            "_c": c_global,
+            "lat": round(plat, 6),
+            "lon": round(plon, 6),
+        })
+
+    semua_posisi = []
+    urutan_per_ri = {}
+    total_rantai = {}
+    for ri, r in enumerate(rantai_jalan):
+        urutan, dasar = [], 0.0
+        for idx_part, maju in r["urut"]:
+            urutan.append({"part": idx_part, "dasar": dasar, "maju": maju})
+            dasar += parts[idx_part]["total"]
+        urutan_per_ri[ri] = urutan
+        total_rantai[ri] = dasar
+        # 1) grid rata: kursor berjalan ujung ke ujung jalan
+        posisi = []
+        dapat = Counter()
+        s_kursor = 0.0
+        for u in urutan:
+            part = parts[u["part"]]
+            while True:
+                s_lokal = (s_kursor - u["dasar"]) if u["maju"] else (u["dasar"] + part["total"] - s_kursor)
+                if s_lokal < -1e-9 or s_lokal > part["total"] + 1e-9:
+                    break
+                langkah, zona_name, _ = langkah_di(part, s_lokal)
+                lon0, lat0, _, _ = titik_di(part, s_lokal)
+                posisi.append({"part": u["part"], "s": s_lokal, "zona": zona_name, "lon": lon0, "lat": lat0,
+                               "c": u["dasar"] + (s_lokal if u["maju"] else part["total"] - s_lokal),
+                               "rj": ri})
+                dapat[u["part"]] += 1
+                s_kursor += langkah
+        # 2) ruas pendek yang terlewati langkah tetap dapat satu lampu
+        for u in urutan:
+            if dapat[u["part"]]:
+                continue
+            part = parts[u["part"]]
+            s_tengah = part["total"] / 2.0
+            _, zona_name, _ = langkah_di(part, s_tengah)
+            lon0, lat0, _, _ = titik_di(part, s_tengah)
+            posisi.append({"part": u["part"], "s": s_tengah, "zona": zona_name, "lon": lon0, "lat": lat0,
+                           "c": u["dasar"] + (s_tengah if u["maju"] else part["total"] - s_tengah),
+                           "rj": ri})
+        # 3) simpangan: pos lampu tambahan tepat di titik temu bila tak ada
+        #    lampu dalam 0,375 x jarak kelas SEKALIGUS lebih dari 8 m jarak
+        #    lurus — tiap simpang terang tanpa meruntuhkan irama sepanjang
+        #    jalan dan tanpa pasangan rapat di tikungan tajam
+        for u in urutan:
+            part = parts[u["part"]]
+            jarak_simpang = part["kelas"]["jarak"] * 0.375
+            for z in zona.get(u["part"], []):
+                c_z = u["dasar"] + (z if u["maju"] else part["total"] - z)
+                if min(abs(c_z - p["c"]) for p in posisi) <= jarak_simpang:
+                    continue
+                s_lokal = (c_z - u["dasar"]) if u["maju"] else (u["dasar"] + part["total"] - c_z)
+                lon0, lat0, _, _ = titik_di(part, s_lokal)
+                if min(haversine((lon0, lat0), (p["lon"], p["lat"])) for p in posisi) > 8.0:
+                    posisi.append({"part": u["part"], "s": s_lokal, "zona": "simpangan",
+                                   "lon": lon0, "lat": lat0, "c": c_z, "rj": ri})
+        semua_posisi.extend(posisi)
+
+    # gabung posisi berdekatan (dua jalan di simpang yang sama, belokan tajam,
+    # jalur paralel): perwakilan terbaik menang; pembuangan dibatalkan bila
+    # menyisakan lubang > 1,3 x jarak kelas di sepanjang jalannya sendiri.
+    rank = {"arteri": 0, "kolektor": 1, "lokal": 2, "lingkungan": 3}
+    dipertahankan = []
+    kandidat = set()
+    for p in sorted(semua_posisi, key=lambda x: (rank[parts[x["part"]]["kelas"]["kode"]],
+                                                 0 if x["zona"] == "simpangan" else 1)):
+        if any(haversine((p["lon"], p["lat"]), (k["lon"], k["lat"])) < 10.0 for k in dipertahankan):
+            kandidat.add(id(p))
+        else:
+            dipertahankan.append(p)
+    per_rj = defaultdict(list)
+    for p in semua_posisi:
+        per_rj[p["rj"]].append(p)
+    buang = set()
+    for ri, anggota in per_rj.items():
+        anggota.sort(key=lambda x: x["c"])
+        total_r = total_rantai[ri]
+        hidup = list(anggota)
+        for p in [x for x in anggota if id(x) in kandidat]:
+            i = hidup.index(p)
+            jarak = parts[p["part"]]["kelas"]["jarak"]  # jarak kelas part sendiri
+            if len(hidup) == 1:
+                celah = total_r
+            elif i == 0:
+                celah = hidup[1]["c"]                    # dari ujung awal rantai
+            elif i == len(hidup) - 1:
+                celah = total_r - hidup[i - 1]["c"]      # sampai ujung akhir
+            else:
+                celah = hidup[i + 1]["c"] - hidup[i - 1]["c"]
+            if celah > 1.3 * jarak:
+                continue  # lubang terlalu lebar -> posisi ini tetap dipasang
+            buang.add(id(p))
+            hidup.pop(i)
+    semua_posisi = [p for p in semua_posisi if id(p) not in buang]
+
+    # 4) per jalan: urut sepanjang jalan, lalu zig-zag global — kiri-kanan
+    #    bergantian, tak ada lampu berhadapan; jalan lokal satu sisi konsisten
+    for ri, pos in per_rj.items():
+        if ri not in urutan_per_ri:
+            continue
+        pos = [p for p in pos if id(p) not in buang]
+        pos.sort(key=lambda p: (p["c"], p["part"]))
+        for k, p in enumerate(pos):
+            part = parts[p["part"]]
+            u = next(x for x in urutan_per_ri[ri] if x["part"] == p["part"])
+            zig = (k % 2 == 0) if part["kelas"]["sisi"] == "staggered" else True
+            tanda = (1.0 if zig else -1.0) * (1.0 if u["maju"] else -1.0)
+            tambah_lampu(part, p["part"], p["s"], tanda, p["zona"], ri, p["c"])
+
+    # buang duplikat: lampu ujung dua rantai yang bertemu di simpul yang sama
+    sebelum = len(lampu)
+    unik = []
+    for l in lampu:
+        ganda = False
+        for u in unik:
+            if haversine((l["lon"], l["lat"]), (u["lon"], u["lat"])) < 4.5:
+                ganda = True
+                break
+        if not ganda:
+            unik.append(l)
+    lampu = unik
+    for i, l in enumerate(lampu):
+        l["id"] = f"PJU-BDG-{i + 1:04d}"
+    print(f"Titik lampu: {len(lampu)} (dedupe {sebelum - len(lampu)})")
+
+    # --- rantai jalan & panel PHB-PJU --------------------------------------
+    panel_list = []
+    kabel_polylines = []
+    nomor_panel = 0
+    for r in rantai_list:
+        offs = offset_rantai(r, parts)
+        id_part_rantai = set(offs.keys())
+        # kumpulkan lampu rantai ini: (chain_rantai, lampu)
+        berantai = []
+        for l in lampu:
+            if l["part_i"] in id_part_rantai:
+                c = chain_rantai_dari_lampu(l, offs, parts)
+                l["chain_m"] = c  # timpa dgn chainage global utk hitung_grup
+                berantai.append((c, l))
+        if not berantai:
+            continue
+        berantai.sort(key=lambda t: t[0])
+        posisi = susun_panel(r["total"])
+        for k, chain_p in enumerate(posisi):
+            batas_kiri = ((posisi[k - 1] + posisi[k]) / 2) if k > 0 else -1e9
+            batas_kanan = ((posisi[k] + posisi[k + 1]) / 2) if k + 1 < len(posisi) else 1e18
+            grup = [l for c, l in berantai if batas_kiri < c <= batas_kanan]
+            if not grup:
+                continue
+            nomor_panel += 1
+            panel_id = f"PHB-BDG-{nomor_panel:03d}"
+            snap = min(grup, key=lambda l: abs(l["chain_m"] - chain_p))
+            for l in grup:
+                l["panel_id"] = panel_id
+            drop10, kabel_m, polylines = hitung_grup(grup, chain_p,
+                                                     (snap["lon"], snap["lat"]),
+                                                     R_LOOP_OHM_KM["2x10"])
+            kabel = "TIC 2x10 mm2"
+            if drop10 > DROP_MAKS_PCT:
+                drop10, _, _ = hitung_grup(grup, chain_p,
+                                           (snap["lon"], snap["lat"]),
+                                           R_LOOP_OHM_KM["2x16"])
+                kabel = "TIC 2x16 mm2"
+            va = sum(l["watt"] / FAKTOR_DAYA for l in grup)
+            rendah = sum(1 for l in grup if l["prioritas"] == "RENDAH") / len(grup)
+            panel = {
+                "id": panel_id,
+                "desa": nama_desa,
+                "ruas_utama": Counter(l["nama_jalan"] for l in grup).most_common(1)[0][0],
+                "jumlah_lampu": len(grup),
+                "daya_va": round(va),
+                "daya_kw": round(va / 1000.0, 2),
+                "arus_a": round(va / TEGANGAN, 1),
+                "jaringan_m": round(kabel_m),
+                "drop_pct": round(drop10, 2),
+                "kabel": kabel,
+                "lat": snap["lat"], "lon": snap["lon"],
+            }
+            panel["skema"] = ("kandidat PJUTS (perlu survei JTR)" if rendah >= 0.6
+                              else "meterisasi KWH meter P3")
+            panel_list.append(panel)
+            if panel["skema"].startswith("meterisasi"):
+                for garis in polylines:
+                    kabel_polylines.append({
+                        "panel": panel_id,
+                        "koordinat": [[round(c[0], 6), round(c[1], 6)] for c in garis],
+                    })
+
+    print(f"Panel PHB-PJU: {len(panel_list)}")
+
+    # --- bersihkan field kerja & tulis output -------------------------------
+    for l in lampu:
+        l.pop("rj", None)
+        l.pop("_c", None)
+        l.pop("chain_m", None)
+        l.pop("ampere", None)
+
+    fc = {
+        "type": "FeatureCollection",
+        "name": "usulan_pju_bandingan",
+        "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"}},
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [l["lon"], l["lat"]]},
+                "properties": {k: v for k, v in l.items() if k not in ("lat", "lon")},
+            }
+            for l in lampu
+        ],
+    }
+    with open(os.path.join(OUT, "pju_bandingan.geojson"), "w", encoding="utf-8") as f:
+        json.dump(fc, f, ensure_ascii=False)
+
+    fc_panel = {
+        "type": "FeatureCollection",
+        "name": "panel_phb_pju_bandingan",
+        "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"}},
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [p["lon"], p["lat"]]},
+                "properties": {k: v for k, v in p.items() if k not in ("lat", "lon")},
+            }
+            for p in panel_list
+        ],
+    }
+    with open(os.path.join(OUT, "panel_phb_pju.geojson"), "w", encoding="utf-8") as f:
+        json.dump(fc_panel, f, ensure_ascii=False)
+
+    fc_kabel = {
+        "type": "FeatureCollection",
+        "name": "jaringan_kabel_bandingan",
+        "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"}},
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "LineString", "coordinates": k["koordinat"]},
+                "properties": {"panel": k["panel"]},
+            }
+            for k in kabel_polylines
+        ],
+    }
+    with open(os.path.join(OUT, "jaringan_kabel.geojson"), "w", encoding="utf-8") as f:
+        json.dump(fc_kabel, f, ensure_ascii=False)
+
+    with open(os.path.join(OUT, "ringkasan_titik.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "desa", "kelas_jalan", "nama_jalan", "prioritas", "watt",
+                    "tinggi_tiang_m", "jarak_m", "rantau_m", "zona", "sisi", "panel_id",
+                    "alasan", "lat", "lon"])
+        for l in lampu:
+            w.writerow([l["id"], l["desa"], l["kelas"], l["nama_jalan"], l["prioritas"],
+                        l["watt"], l["tinggi_tiang"], l["jarak"], l["rantau_m"], l["zona"],
+                        l["sisi"], l.get("panel_id", ""), l["alasan"], l["lat"], l["lon"]])
+
+    # --- statistik ----------------------------------------------------------
+    per_kelas = defaultdict(lambda: {"lampu": 0, "watt": 0, "km": 0.0})
+    for l in lampu:
+        per_kelas[l["kelas"]]["lampu"] += 1
+        per_kelas[l["kelas"]]["watt"] += l["watt"]
+    for part in parts:
+        per_kelas[part["kelas"]["kode"]]["km"] += part["total"] / 1000.0
+
+    per_jalan = defaultdict(lambda: {"kelas": "", "km": 0.0, "lampu": 0, "panel": 0})
+    for part in parts:
+        pj = per_jalan[part["nama"]]
+        pj["kelas"] = part["kelas"]["kode"]
+        pj["km"] += part["total"] / 1000.0
+    for l in lampu:
+        per_jalan[l["nama_jalan"]]["lampu"] += 1
+    for p in panel_list:
+        if p["ruas_utama"] in per_jalan:
+            per_jalan[p["ruas_utama"]]["panel"] += 1
+
+    kwh_total = sum(l["watt"] for l in lampu) / 1000.0 * JAM_NYALA * 365
+    va_total = sum(l["watt"] / FAKTOR_DAYA for l in lampu)
+    kabel_total_m = sum(p["jaringan_m"] for p in panel_list)
+    investasi = (len(lampu) * BIAYA_TITIK + len(panel_list) * BIAYA_PANEL
+                 + kabel_total_m * BIAYA_KABEL_PER_M)
+    biaya_meterisasi = kwh_total * HARGA_KWH
+    biaya_abonemen = va_total / 1000.0 * JAM_ABONEMEN_BULAN * 12 * HARGA_KWH
+
+    statistik = {
+        "desa": nama_desa,
+        "kecamatan": "Bawang",
+        "kabupaten": "Banjarnegara",
+        "panjang_jalan_km": round(sum(p["total"] for p in parts) / 1000.0, 2),
+        "jumlah_lampu": len(lampu),
+        "jumlah_panel": len(panel_list),
+        "per_kelas": {
+            k: {"nama": NAMA_KELAS[k], "km": round(v["km"], 2), "lampu": v["lampu"],
+                "watt": v["watt"]}
+            for k, v in sorted(per_kelas.items())
+        },
+        "per_jalan": {nama: {**v, "km": round(v["km"], 2)} for nama, v in sorted(per_jalan.items())},
+        "asumsi": {
+            "landasan": "Permenhub PM 27/2018, SNI 7391:2008, PUIL 2011",
+            "kelas": {v["kode"]: {"jarak_m": v["jarak"], "tinggi_m": v["tinggi"],
+                                  "watt": v["watt"], "penempatan": v["sisi"]}
+                      for v in list(KELAS_SIMTARU.values()) + list(KELAS_OSM.values())},
+            "densifikasi_persen": 50,
+            "radius_simpangan_m": ZONA_SIMPANG,
+            "offset_tiang_m": OFFSET_TIANG,
+            "maks_run_panel_m": MAKS_RUN_PANEL,
+            "faktor_daya": FAKTOR_DAYA,
+            "kabel_ohm_per_km": R_LOOP_OHM_KM,
+            "drop_maks_pct": DROP_MAKS_PCT,
+            "jam_nyala": JAM_NYALA,
+            "jam_abonemen_bulan": JAM_ABONEMEN_BULAN,
+            "tarif_kwh_rp": HARGA_KWH,
+            "biaya_titik_rp": BIAYA_TITIK,
+            "biaya_panel_rp": BIAYA_PANEL,
+            "biaya_kabel_per_m_rp": BIAYA_KABEL_PER_M,
+        },
+        "topologi": {
+            "panjang_jaringan_km": round(kabel_total_m / 1000.0, 2),
+            "drop_maks_pct": round(max((p["drop_pct"] for p in panel_list), default=0.0), 2),
+            "kabel_2x16": sum(1 for p in panel_list if p["kabel"].endswith("2x16 mm2")),
+            "kandidat_pjuts": sum(1 for p in panel_list if p["skema"].startswith("kandidat")),
+        },
+        "biaya": {
+            "investasi_total_rp": round(investasi),
+            "tiang_lampu_rp": round(len(lampu) * BIAYA_TITIK),
+            "panel_phb_rp": round(len(panel_list) * BIAYA_PANEL),
+            "kabel_rp": round(kabel_total_m * BIAYA_KABEL_PER_M),
+            "listrik_meterisasi_tahunan_rp": round(biaya_meterisasi),
+            "listrik_abonemen_tahunan_rp": round(biaya_abonemen),
+            "kwh_per_tahun": round(kwh_total),
+        },
+        "total": {
+            "daya_total_watt": sum(l["watt"] for l in lampu),
+            "daya_total_va": round(va_total),
+            "kwh_per_tahun": round(kwh_total),
+            "biaya_investasi_rp": round(investasi),
+        },
+    }
+    with open(os.path.join(OUT, "statistik.json"), "w", encoding="utf-8") as f:
+        json.dump(statistik, f, ensure_ascii=False, indent=2)
+
+    print(f"Daya: {statistik['total']['daya_total_watt'] / 1000:.1f} kW "
+          f"({va_total / 1000:.1f} kVA) | Jaringan: {statistik['topologi']['panjang_jaringan_km']} km | "
+          f"Drop maks: {statistik['topologi']['drop_maks_pct']}%")
+    print(f"Investasi: Rp {investasi:,.0f}")
+    print(f"Listrik/tahun — meterisasi Rp {biaya_meterisasi:,.0f} vs abonemen Rp {biaya_abonemen:,.0f}")
+
+    # --- konteks peta -------------------------------------------------------
+    sungai = muat("sungai.geojson")
+    ctx = {
+        "desa": nama_desa,
+        "batas": bulatkan_geom(batas["features"][0]["geometry"]),
+        "permukiman": [bulatkan_geom(ft["geometry"]) for ft in pola["features"]
+                       if "Permukiman" in (ft["properties"].get("NAMOBJ") or "")],
+        "sungai": [bulatkan_geom(ft["geometry"]) for ft in sungai["features"]],
+        "ruas": [
+            {
+                "kelas": part["kelas"]["kode"], "nama": part["nama"], "ruas": part["ruas"],
+                "sumber": part["sumber"], "panjang_m": round(part["total"]),
+                "line": [(round(c[0], 6), round(c[1], 6)) for c in sederhanakan(part["pts"])],
+            }
+            for part in parts
+        ],
+    }
+    with open(os.path.join(OUT, "konteks_peta.json"), "w", encoding="utf-8") as f:
+        json.dump(ctx, f, ensure_ascii=False)
+
+    print("Selesai -> output/*")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
