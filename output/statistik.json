@@ -4,7 +4,7 @@
   "kabupaten": "Banjarnegara",
   "panjang_jalan_km": 10.25,
   "jumlah_lampu": 383,
-  "jumlah_panel": 46,
+  "jumlah_panel": 41,
   "per_kelas": {
     "arteri": {
       "nama": "Arteri",
@@ -36,13 +36,13 @@
       "kelas": "arteri",
       "km": 0.26,
       "lampu": 8,
-      "panel": 2
+      "panel": 0
     },
     "Jalan residential": {
       "kelas": "lokal",
       "km": 8.11,
       "lampu": 307,
-      "panel": 39
+      "panel": 34
     },
     "Jalan service": {
       "kelas": "lingkungan",
@@ -60,7 +60,7 @@
       "kelas": "lokal",
       "km": 1.28,
       "lampu": 47,
-      "panel": 3
+      "panel": 5
     }
   },
   "asumsi": {
@@ -114,16 +114,21 @@
     "biaya_kabel_per_m_rp": 25000.0
   },
   "topologi": {
-    "panjang_jaringan_km": 9.08,
-    "drop_maks_pct": 1.99,
+    "panjang_jaringan_km": 13.18,
+    "drop_maks_pct": 0.61,
     "kabel_2x16": 0,
-    "kandidat_pjuts": 0
+    "kandidat_pjuts": 0,
+    "lampu_per_panel": {
+      "min": 6,
+      "median": 10,
+      "maks": 10
+    }
   },
   "biaya": {
-    "investasi_total_rp": 6125900000,
+    "investasi_total_rp": 6128425000,
     "tiang_lampu_rp": 4979000000,
-    "panel_phb_rp": 920000000,
-    "kabel_rp": 226900000,
+    "panel_phb_rp": 820000000,
+    "kabel_rp": 329425000,
     "listrik_meterisasi_tahunan_rp": 138950116,
     "listrik_abonemen_tahunan_rp": 157374189,
     "kwh_per_tahun": 96159
@@ -132,6 +137,6 @@
     "daya_total_watt": 23950,
     "daya_total_va": 25211,
     "kwh_per_tahun": 96159,
-    "biaya_investasi_rp": 6125900000
+    "biaya_investasi_rp": 6128425000
   }
 }
