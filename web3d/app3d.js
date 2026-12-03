@@ -74,8 +74,8 @@ async function init() {
   controls.zoomSpeed = 1.6;     // zoom terasa lebih responsif
   controls.rotateSpeed = 0.85;
   controls.maxPolarAngle = Math.PI * 0.495;
-  controls.minDistance = 6;
-  controls.maxDistance = 3200;
+  controls.minDistance = 20;
+  controls.maxDistance = 2400;
   controls.target.set(0, tinggiTengah(), 0);
 
   const hemi = new THREE.HemisphereLight(0xbdd3e8, 0x5d5a4c, 0.95);

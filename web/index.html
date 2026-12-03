@@ -246,26 +246,26 @@ const NAMA_KELAS = { arteri: 'Arteri', kolektor: 'Kolektor', lokal: 'Lokal', lin
 const fmt = n => n.toLocaleString('id-ID');
 const fmt1 = n => n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
 
-const peta = L.map('peta', { zoomControl: false, preferCanvas: true });
+const peta = L.map('peta', { zoomControl: false, preferCanvas: true, minZoom: 13, maxZoom: 18 });
 L.control.zoom({ position: 'topright' }).addTo(peta);
 
 function opsiPadPeta() {
   const terbuka = !document.body.classList.contains('panel-sembunyi');
   if (window.innerWidth > 640) {
-    return { paddingTopLeft: [terbuka ? 364 : 16, 16], paddingBottomRight: [16, 16] };
+    return { paddingTopLeft: [terbuka ? 364 : 16, 16], paddingBottomRight: [16, 16], maxZoom: 17 };
   }
-  return { paddingTopLeft: [16, 16], paddingBottomRight: [16, terbuka ? Math.round(window.innerHeight * 0.44) : 16] };
+  return { paddingTopLeft: [16, 16], paddingBottomRight: [16, terbuka ? Math.round(window.innerHeight * 0.44) : 16], maxZoom: 17 };
 }
 
 const basemaps = {
   'Peta dasar': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+    maxNativeZoom: 18, maxZoom: 18, attribution: '&copy; OpenStreetMap contributors'
   }),
   'Citra satelit': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'
+    maxNativeZoom: 17, maxZoom: 18, attribution: 'Esri, Maxar, Earthstar Geographics'
   }),
   'Terang': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 20, attribution: '&copy; OpenStreetMap, &copy; CARTO'
+    maxNativeZoom: 18, maxZoom: 18, attribution: '&copy; OpenStreetMap, &copy; CARTO'
   })
 };
 basemaps['Citra satelit'].addTo(peta);
