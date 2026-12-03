@@ -14,7 +14,7 @@ const WARNA = {
 };
 
 let renderer, scene, camera, controls, dem, D;
-let malam = true, relief = 2.5, faktorRadius = 1;
+let malam = false, relief = 2.5, faktorRadius = 1;
 let datum = 0, rentangRelief = 1;   // datum = elevasi minimum desa (m)
 const lapisanObj = {};      // nama -> Object3D utk toggle
 const lampuInst = {};       // referensi instanced mesh utk raycast
@@ -62,8 +62,8 @@ async function init() {
   renderer.setSize(innerWidth, innerHeight);
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(WARNA.langit_malam);
-  scene.fog = new THREE.Fog(WARNA.kabut_malam, 700, 4500);
+  scene.background = new THREE.Color(WARNA.langit_siang);
+  scene.fog = new THREE.Fog(WARNA.kabut_siang, 700, 4500);
 
   camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.5, 20000);
   aturKameraAwal();
@@ -78,9 +78,9 @@ async function init() {
   controls.maxDistance = 3200;
   controls.target.set(0, tinggiTengah(), 0);
 
-  const hemi = new THREE.HemisphereLight(0xbdd3e8, 0x5d5a4c, 0.35);
+  const hemi = new THREE.HemisphereLight(0xbdd3e8, 0x5d5a4c, 0.95);
   scene.add(hemi);
-  const matahari = new THREE.DirectionalLight(0xfff1d6, 0.12);
+  const matahari = new THREE.DirectionalLight(0xfff1d6, 0.95);
   matahari.position.set(-400, 700, 300);
   scene.add(matahari);
   lapisanObj.__cahaya = { hemi, matahari };
