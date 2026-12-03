@@ -8,11 +8,11 @@ PJU-BDG-0006,Desa Bandingan,arteri,Jalan Arteri Primer,TINGGI,100,10.0,40.0,0,no
 PJU-BDG-0007,Desa Bandingan,arteri,Jalan Arteri Primer,TINGGI,100,10.0,40.0,40,normal,kiri,PHB-BDG-004,kawasan permukiman,-7.396903,109.635073
 PJU-BDG-0008,Desa Bandingan,arteri,Jalan Arteri Primer,TINGGI,100,10.0,40.0,80,normal,kiri,PHB-BDG-004,kawasan permukiman,-7.396846,109.635431
 PJU-BDG-0009,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-009,kawasan permukiman,-7.394234,109.633385
-PJU-BDG-0010,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,56,normal,kanan,PHB-BDG-037,dekat permukiman (5 m),-7.394357,109.633511
-PJU-BDG-0011,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,84,normal,kanan,PHB-BDG-034,dekat permukiman (13 m),-7.394604,109.633457
-PJU-BDG-0012,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,10,normal,kanan,PHB-BDG-034,dekat permukiman (27 m),-7.394854,109.633415
-PJU-BDG-0013,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,38,normal,kanan,PHB-BDG-034,dekat permukiman (4 m),-7.395104,109.633383
-PJU-BDG-0014,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,66,normal,kanan,PHB-BDG-034,dekat permukiman (1 m),-7.395354,109.633354
+PJU-BDG-0010,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,56,normal,kanan,PHB-BDG-035,dekat permukiman (5 m),-7.394357,109.633511
+PJU-BDG-0011,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,84,normal,kanan,PHB-BDG-035,dekat permukiman (13 m),-7.394604,109.633457
+PJU-BDG-0012,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,10,normal,kanan,PHB-BDG-035,dekat permukiman (27 m),-7.394854,109.633415
+PJU-BDG-0013,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,38,normal,kanan,PHB-BDG-035,dekat permukiman (4 m),-7.395104,109.633383
+PJU-BDG-0014,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,66,normal,kanan,PHB-BDG-035,dekat permukiman (1 m),-7.395354,109.633354
 PJU-BDG-0015,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-026,kawasan permukiman,-7.39673,109.628758
 PJU-BDG-0016,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,28,normal,kanan,PHB-BDG-026,dekat permukiman (2 m),-7.396501,109.628577
 PJU-BDG-0017,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,56,normal,kanan,PHB-BDG-026,dekat permukiman (0 m),-7.396354,109.628367
@@ -28,16 +28,16 @@ PJU-BDG-0026,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,308,norma
 PJU-BDG-0027,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,336,normal,kiri,PHB-BDG-005,dekat permukiman (58 m),-7.394045,109.628789
 PJU-BDG-0028,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,364,normal,kiri,PHB-BDG-005,dekat permukiman (33 m),-7.39386,109.628962
 PJU-BDG-0029,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,392,normal,kiri,PHB-BDG-005,dekat permukiman (7 m),-7.393678,109.629138
-PJU-BDG-0030,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,420,normal,kiri,PHB-BDG-035,dekat permukiman (2 m),-7.393499,109.629318
-PJU-BDG-0031,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,437,simpangan,kiri,PHB-BDG-022,simpangan (pos di titik temu jalan),-7.393389,109.629431
-PJU-BDG-0032,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,448,normal,kiri,PHB-BDG-022,dekat permukiman (2 m),-7.393321,109.629494
+PJU-BDG-0030,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,420,normal,kiri,PHB-BDG-034,dekat permukiman (2 m),-7.393499,109.629318
+PJU-BDG-0031,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,437,simpangan,kiri,PHB-BDG-034,simpangan (pos di titik temu jalan),-7.393389,109.629431
+PJU-BDG-0032,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,448,normal,kiri,PHB-BDG-034,dekat permukiman (2 m),-7.393321,109.629494
 PJU-BDG-0033,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,476,normal,kiri,PHB-BDG-012,dekat permukiman (2 m),-7.393137,109.629666
 PJU-BDG-0034,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,7,normal,kanan,PHB-BDG-012,kawasan permukiman,-7.39295,109.629827
-PJU-BDG-0035,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,35,normal,kanan,PHB-BDG-018,kawasan permukiman,-7.392716,109.62973
-PJU-BDG-0036,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,63,normal,kanan,PHB-BDG-018,kawasan permukiman,-7.392482,109.629636
+PJU-BDG-0035,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,35,normal,kanan,PHB-BDG-034,kawasan permukiman,-7.392716,109.62973
+PJU-BDG-0036,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,63,normal,kanan,PHB-BDG-034,kawasan permukiman,-7.392482,109.629636
 PJU-BDG-0037,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,91,tikungan,kiri,PHB-BDG-018,tikungan tajam (jarak diperapat 50%),-7.392272,109.629487
-PJU-BDG-0038,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,105,normal,kiri,PHB-BDG-018,kawasan permukiman,-7.392161,109.629609
-PJU-BDG-0039,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,133,normal,kiri,PHB-BDG-018,kawasan permukiman,-7.39214,109.629863
+PJU-BDG-0038,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,105,normal,kiri,PHB-BDG-034,kawasan permukiman,-7.392161,109.629609
+PJU-BDG-0039,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,133,normal,kiri,PHB-BDG-034,kawasan permukiman,-7.39214,109.629863
 PJU-BDG-0040,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-033,kawasan permukiman,-7.391049,109.633257
 PJU-BDG-0041,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-033,kawasan permukiman,-7.3913,109.633249
 PJU-BDG-0042,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,10,normal,kanan,PHB-BDG-033,kawasan permukiman,-7.391553,109.633243
@@ -64,7 +64,7 @@ PJU-BDG-0062,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal
 PJU-BDG-0063,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kiri,PHB-BDG-017,kawasan permukiman,-7.392656,109.633041
 PJU-BDG-0064,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,7,normal,kiri,PHB-BDG-017,kawasan permukiman,-7.39268,109.633293
 PJU-BDG-0065,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,35,normal,kiri,PHB-BDG-017,kawasan permukiman,-7.392699,109.633546
-PJU-BDG-0066,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,63,tikungan,kiri,PHB-BDG-033,tikungan tajam (jarak diperapat 50%),-7.392718,109.633799
+PJU-BDG-0066,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,63,tikungan,kiri,PHB-BDG-037,tikungan tajam (jarak diperapat 50%),-7.392718,109.633799
 PJU-BDG-0067,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,77,tikungan,kiri,PHB-BDG-010,tikungan tajam (jarak diperapat 50%),-7.392716,109.633909
 PJU-BDG-0068,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,91,normal,kiri,PHB-BDG-010,kawasan permukiman,-7.392626,109.633932
 PJU-BDG-0069,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,119,normal,kiri,PHB-BDG-010,kawasan permukiman,-7.392375,109.633947
@@ -78,15 +78,15 @@ PJU-BDG-0076,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,451,norma
 PJU-BDG-0077,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,423,normal,kiri,PHB-BDG-001,kawasan permukiman,-7.391609,109.632303
 PJU-BDG-0078,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,395,normal,kiri,PHB-BDG-001,kawasan permukiman,-7.39186,109.632293
 PJU-BDG-0079,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,367,normal,kanan,PHB-BDG-001,kawasan permukiman,-7.392088,109.632285
-PJU-BDG-0080,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,339,normal,kiri,PHB-BDG-025,kawasan permukiman,-7.392363,109.632268
+PJU-BDG-0080,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,339,normal,kiri,PHB-BDG-032,kawasan permukiman,-7.392363,109.632268
 PJU-BDG-0081,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,283,normal,kiri,PHB-BDG-032,kawasan permukiman,-7.392865,109.632236
 PJU-BDG-0082,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,255,normal,kiri,PHB-BDG-032,dekat permukiman (3 m),-7.393117,109.632221
 PJU-BDG-0083,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,227,normal,kiri,PHB-BDG-032,dekat permukiman (3 m),-7.393369,109.63221
 PJU-BDG-0084,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,199,normal,kiri,PHB-BDG-032,kawasan permukiman,-7.39362,109.632195
 PJU-BDG-0085,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,171,normal,kiri,PHB-BDG-032,kawasan permukiman,-7.393871,109.632179
 PJU-BDG-0086,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,143,normal,kiri,PHB-BDG-032,kawasan permukiman,-7.394122,109.632162
-PJU-BDG-0087,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,115,normal,kiri,PHB-BDG-027,kawasan permukiman,-7.394374,109.632146
-PJU-BDG-0088,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,87,normal,kiri,PHB-BDG-027,kawasan permukiman,-7.394626,109.632133
+PJU-BDG-0087,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,115,normal,kiri,PHB-BDG-032,kawasan permukiman,-7.394374,109.632146
+PJU-BDG-0088,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,87,normal,kiri,PHB-BDG-032,kawasan permukiman,-7.394626,109.632133
 PJU-BDG-0089,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,73,simpangan,kiri,PHB-BDG-009,simpangan (pos di titik temu jalan),-7.394753,109.632129
 PJU-BDG-0090,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,59,normal,kanan,PHB-BDG-027,kawasan permukiman,-7.394877,109.632188
 PJU-BDG-0091,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,31,normal,kanan,PHB-BDG-027,kawasan permukiman,-7.395129,109.632195
@@ -98,13 +98,13 @@ PJU-BDG-0096,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,109,norma
 PJU-BDG-0097,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,137,normal,kanan,PHB-BDG-024,kawasan permukiman,-7.39664,109.63219
 PJU-BDG-0098,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,165,normal,kiri,PHB-BDG-024,kawasan permukiman,-7.396891,109.632251
 PJU-BDG-0099,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,193,normal,kiri,PHB-BDG-024,kawasan permukiman,-7.397132,109.632289
-PJU-BDG-0100,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,tikungan,kiri,PHB-BDG-021,tikungan tajam (jarak diperapat 50%),-7.393611,109.623805
-PJU-BDG-0101,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,42,normal,kiri,PHB-BDG-040,dekat permukiman (42 m),-7.393682,109.623863
-PJU-BDG-0102,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,70,normal,kiri,PHB-BDG-040,dekat permukiman (26 m),-7.393881,109.624026
+PJU-BDG-0100,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,tikungan,kiri,PHB-BDG-043,tikungan tajam (jarak diperapat 50%),-7.393611,109.623805
+PJU-BDG-0101,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,42,normal,kiri,PHB-BDG-021,dekat permukiman (42 m),-7.393682,109.623863
+PJU-BDG-0102,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,70,normal,kiri,PHB-BDG-031,dekat permukiman (26 m),-7.393881,109.624026
 PJU-BDG-0103,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,98,normal,kiri,PHB-BDG-031,dekat permukiman (27 m),-7.394087,109.624173
 PJU-BDG-0104,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,126,normal,kiri,PHB-BDG-031,dekat permukiman (42 m),-7.394293,109.624319
 PJU-BDG-0105,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,154,normal,kiri,PHB-BDG-031,dekat permukiman (39 m),-7.394493,109.62447
-PJU-BDG-0106,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,182,normal,kiri,PHB-BDG-031,dekat permukiman (12 m),-7.394683,109.624636
+PJU-BDG-0106,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,182,normal,kiri,PHB-BDG-030,dekat permukiman (12 m),-7.394683,109.624636
 PJU-BDG-0107,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,199,simpangan,kiri,PHB-BDG-030,simpangan (pos di titik temu jalan),-7.394795,109.624731
 PJU-BDG-0108,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,210,normal,kiri,PHB-BDG-030,kawasan permukiman,-7.394862,109.624808
 PJU-BDG-0109,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,238,normal,kiri,PHB-BDG-030,kawasan permukiman,-7.395012,109.625005
@@ -114,7 +114,7 @@ PJU-BDG-0112,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,322,norma
 PJU-BDG-0113,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,350,normal,kiri,PHB-BDG-030,dekat permukiman (0 m),-7.395398,109.62594
 PJU-BDG-0114,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,378,normal,kiri,PHB-BDG-030,kawasan permukiman,-7.395512,109.626166
 PJU-BDG-0115,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,406,normal,kiri,PHB-BDG-030,dekat permukiman (2 m),-7.39561,109.626388
-PJU-BDG-0116,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,14,tikungan,kiri,PHB-BDG-033,tikungan tajam (jarak diperapat 50%),-7.39311,109.633342
+PJU-BDG-0116,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,14,tikungan,kiri,PHB-BDG-037,tikungan tajam (jarak diperapat 50%),-7.39311,109.633342
 PJU-BDG-0117,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,tikungan,kiri,PHB-BDG-037,tikungan tajam (jarak diperapat 50%),-7.393113,109.633469
 PJU-BDG-0118,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,42,tikungan,kiri,PHB-BDG-037,tikungan tajam (jarak diperapat 50%),-7.393101,109.633574
 PJU-BDG-0119,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kiri,PHB-BDG-037,kawasan permukiman,-7.393006,109.633593
@@ -135,18 +135,18 @@ PJU-BDG-0133,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,108,simpa
 PJU-BDG-0134,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-028,kawasan permukiman,-7.398048,109.629403
 PJU-BDG-0135,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kiri,PHB-BDG-028,kawasan permukiman,-7.397814,109.629304
 PJU-BDG-0136,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kanan,PHB-BDG-028,kawasan permukiman,-7.397574,109.629356
-PJU-BDG-0137,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,112,tikungan,kiri,PHB-BDG-036,tikungan tajam (jarak diperapat 50%),-7.397327,109.629242
-PJU-BDG-0138,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,126,normal,kiri,PHB-BDG-036,kawasan permukiman,-7.397248,109.629354
+PJU-BDG-0137,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,112,tikungan,kiri,PHB-BDG-028,tikungan tajam (jarak diperapat 50%),-7.397327,109.629242
+PJU-BDG-0138,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,126,normal,kiri,PHB-BDG-028,kawasan permukiman,-7.397248,109.629354
 PJU-BDG-0139,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,154,normal,kiri,PHB-BDG-023,kawasan permukiman,-7.397142,109.629585
 PJU-BDG-0140,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,182,normal,kiri,PHB-BDG-023,kawasan permukiman,-7.397044,109.629823
-PJU-BDG-0141,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,210,normal,kiri,PHB-BDG-036,kawasan permukiman,-7.396995,109.630073
-PJU-BDG-0142,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,238,normal,kiri,PHB-BDG-041,kawasan permukiman,-7.396928,109.630315
-PJU-BDG-0143,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,266,normal,kiri,PHB-BDG-041,kawasan permukiman,-7.396861,109.63056
+PJU-BDG-0141,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,210,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.396995,109.630073
+PJU-BDG-0142,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,238,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.396928,109.630315
+PJU-BDG-0143,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,266,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.396861,109.63056
 PJU-BDG-0144,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,294,normal,kiri,PHB-BDG-006,kawasan permukiman,-7.396789,109.630803
 PJU-BDG-0145,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,307,simpangan,kanan,PHB-BDG-006,simpangan (pos di titik temu jalan),-7.396806,109.630931
 PJU-BDG-0146,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,350,normal,kiri,PHB-BDG-006,kawasan permukiman,-7.396635,109.631286
-PJU-BDG-0147,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,378,normal,kiri,PHB-BDG-006,kawasan permukiman,-7.396583,109.631538
-PJU-BDG-0148,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,406,normal,kanan,PHB-BDG-039,kawasan permukiman,-7.396586,109.631797
+PJU-BDG-0147,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,378,normal,kiri,PHB-BDG-041,kawasan permukiman,-7.396583,109.631538
+PJU-BDG-0148,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,406,normal,kanan,PHB-BDG-041,kawasan permukiman,-7.396586,109.631797
 PJU-BDG-0149,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-019,kawasan permukiman,-7.398482,109.628546
 PJU-BDG-0150,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-036,kawasan permukiman,-7.39831,109.628756
 PJU-BDG-0151,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kanan,PHB-BDG-036,kawasan permukiman,-7.398055,109.628743
@@ -161,25 +161,25 @@ PJU-BDG-0159,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,252,norma
 PJU-BDG-0160,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,280,normal,kanan,PHB-BDG-023,kawasan permukiman,-7.396818,109.630026
 PJU-BDG-0161,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,308,normal,kanan,PHB-BDG-023,kawasan permukiman,-7.396561,109.629973
 PJU-BDG-0162,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,323,simpangan,kanan,PHB-BDG-023,simpangan (pos di titik temu jalan),-7.396441,109.629916
-PJU-BDG-0163,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,13,normal,kiri,PHB-BDG-041,kawasan permukiman,-7.396368,109.630074
-PJU-BDG-0164,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,41,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.396309,109.63032
-PJU-BDG-0165,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,69,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.396245,109.630565
-PJU-BDG-0166,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,97,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.39618,109.63081
-PJU-BDG-0167,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,125,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.396108,109.631053
-PJU-BDG-0168,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,153,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.396035,109.631296
-PJU-BDG-0169,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,181,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.396134,109.631535
-PJU-BDG-0170,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,209,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.396337,109.631687
-PJU-BDG-0171,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,237,normal,kiri,PHB-BDG-039,kawasan permukiman,-7.396543,109.631832
+PJU-BDG-0163,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,13,normal,kiri,PHB-BDG-040,kawasan permukiman,-7.396368,109.630074
+PJU-BDG-0164,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,41,normal,kiri,PHB-BDG-040,kawasan permukiman,-7.396309,109.63032
+PJU-BDG-0165,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,69,normal,kiri,PHB-BDG-040,kawasan permukiman,-7.396245,109.630565
+PJU-BDG-0166,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,97,normal,kiri,PHB-BDG-040,kawasan permukiman,-7.39618,109.63081
+PJU-BDG-0167,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,125,normal,kiri,PHB-BDG-040,kawasan permukiman,-7.396108,109.631053
+PJU-BDG-0168,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,153,normal,kiri,PHB-BDG-040,kawasan permukiman,-7.396035,109.631296
+PJU-BDG-0169,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,181,normal,kiri,PHB-BDG-040,kawasan permukiman,-7.396134,109.631535
+PJU-BDG-0170,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,209,normal,kiri,PHB-BDG-041,kawasan permukiman,-7.396337,109.631687
+PJU-BDG-0171,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,237,normal,kiri,PHB-BDG-041,kawasan permukiman,-7.396543,109.631832
 PJU-BDG-0172,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,265,normal,kiri,PHB-BDG-024,kawasan permukiman,-7.396749,109.63198
 PJU-BDG-0173,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,293,normal,kiri,PHB-BDG-024,kawasan permukiman,-7.396959,109.632121
 PJU-BDG-0174,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,321,normal,kiri,PHB-BDG-024,kawasan permukiman,-7.397196,109.632228
-PJU-BDG-0175,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,349,normal,kiri,PHB-BDG-037,dekat permukiman (6 m),-7.397447,109.63227
+PJU-BDG-0175,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,349,normal,kiri,PHB-BDG-024,dekat permukiman (6 m),-7.397447,109.63227
 PJU-BDG-0176,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,0,normal,kiri,PHB-BDG-020,dekat permukiman (3 m),-7.395426,109.634432
 PJU-BDG-0177,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-020,kawasan permukiman,-7.395712,109.634469
 PJU-BDG-0178,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kiri,PHB-BDG-020,kawasan permukiman,-7.395963,109.634479
 PJU-BDG-0179,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kiri,PHB-BDG-020,kawasan permukiman,-7.396137,109.634528
 PJU-BDG-0180,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,112,normal,kiri,PHB-BDG-020,kawasan permukiman,-7.396116,109.634776
-PJU-BDG-0181,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,123,simpangan,kiri,PHB-BDG-037,simpangan (pos di titik temu jalan),-7.396103,109.634876
+PJU-BDG-0181,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,123,simpangan,kiri,PHB-BDG-038,simpangan (pos di titik temu jalan),-7.396103,109.634876
 PJU-BDG-0182,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,140,normal,kiri,PHB-BDG-004,kawasan permukiman,-7.396074,109.635025
 PJU-BDG-0183,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,168,normal,kiri,PHB-BDG-004,kawasan permukiman,-7.396029,109.635275
 PJU-BDG-0184,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,179,simpangan,kanan,PHB-BDG-038,simpangan (pos di titik temu jalan),-7.396066,109.635387
@@ -190,9 +190,9 @@ PJU-BDG-0188,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,26,normal
 PJU-BDG-0189,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,54,normal,kiri,PHB-BDG-004,kawasan permukiman,-7.396545,109.635272
 PJU-BDG-0190,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,82,normal,kiri,PHB-BDG-004,kawasan permukiman,-7.396793,109.635316
 PJU-BDG-0191,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-006,kawasan permukiman,-7.396531,109.630882
-PJU-BDG-0192,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kanan,PHB-BDG-039,kawasan permukiman,-7.396288,109.630816
-PJU-BDG-0193,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-019,kawasan permukiman,-7.396791,109.626305
-PJU-BDG-0194,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-019,kawasan permukiman,-7.39669,109.626035
+PJU-BDG-0192,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kanan,PHB-BDG-040,kawasan permukiman,-7.396288,109.630816
+PJU-BDG-0193,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-042,kawasan permukiman,-7.396791,109.626305
+PJU-BDG-0194,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-042,kawasan permukiman,-7.39669,109.626035
 PJU-BDG-0195,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kanan,PHB-BDG-029,kawasan permukiman,-7.396628,109.625784
 PJU-BDG-0196,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kanan,PHB-BDG-029,kawasan permukiman,-7.396626,109.625523
 PJU-BDG-0197,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,112,normal,kanan,PHB-BDG-029,kawasan permukiman,-7.39668,109.625274
@@ -213,14 +213,14 @@ PJU-BDG-0211,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,476,norma
 PJU-BDG-0212,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,504,normal,kiri,PHB-BDG-021,dekat permukiman (10 m),-7.393961,109.62366
 PJU-BDG-0213,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,532,normal,kiri,PHB-BDG-021,dekat permukiman (36 m),-7.393718,109.623731
 PJU-BDG-0214,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,20,normal,kanan,PHB-BDG-021,dekat permukiman (49 m),-7.39361,109.623602
-PJU-BDG-0215,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,48,normal,kanan,PHB-BDG-040,dekat permukiman (57 m),-7.393576,109.62336
+PJU-BDG-0215,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,48,normal,kanan,PHB-BDG-031,dekat permukiman (57 m),-7.393576,109.62336
 PJU-BDG-0216,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-019,kawasan permukiman,-7.395793,109.626131
 PJU-BDG-0217,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kiri,PHB-BDG-014,kawasan permukiman,-7.396045,109.626181
 PJU-BDG-0218,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kiri,PHB-BDG-014,kawasan permukiman,-7.396277,109.626222
 PJU-BDG-0219,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,101,simpangan,kanan,PHB-BDG-014,simpangan (pos di titik temu jalan),-7.396427,109.626232
 PJU-BDG-0220,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,112,normal,kiri,PHB-BDG-014,kawasan permukiman,-7.396558,109.626311
-PJU-BDG-0221,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,168,normal,kanan,PHB-BDG-019,kawasan permukiman,-7.397026,109.626238
-PJU-BDG-0222,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,196,normal,kanan,PHB-BDG-029,kawasan permukiman,-7.397278,109.626232
+PJU-BDG-0221,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,168,normal,kanan,PHB-BDG-042,kawasan permukiman,-7.397026,109.626238
+PJU-BDG-0222,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,196,normal,kanan,PHB-BDG-042,kawasan permukiman,-7.397278,109.626232
 PJU-BDG-0223,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,391,normal,kiri,PHB-BDG-002,kawasan permukiman,-7.398332,109.628435
 PJU-BDG-0224,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,363,normal,kiri,PHB-BDG-002,kawasan permukiman,-7.398495,109.628252
 PJU-BDG-0225,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,335,normal,kiri,PHB-BDG-002,kawasan permukiman,-7.39852,109.628028
@@ -238,9 +238,9 @@ PJU-BDG-0236,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,27,normal
 PJU-BDG-0237,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,12,simpangan,kiri,PHB-BDG-014,simpangan (pos di titik temu jalan),-7.396503,109.626348
 PJU-BDG-0238,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,29,normal,kiri,PHB-BDG-014,kawasan permukiman,-7.396287,109.626493
 PJU-BDG-0239,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,57,normal,kiri,PHB-BDG-014,dekat permukiman (26 m),-7.396172,109.62672
-PJU-BDG-0240,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-029,kawasan permukiman,-7.395917,109.625922
-PJU-BDG-0241,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kanan,PHB-BDG-029,kawasan permukiman,-7.395833,109.625753
-PJU-BDG-0242,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kanan,PHB-BDG-040,kawasan permukiman,-7.395772,109.6255
+PJU-BDG-0240,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-042,kawasan permukiman,-7.395917,109.625922
+PJU-BDG-0241,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kanan,PHB-BDG-042,kawasan permukiman,-7.395833,109.625753
+PJU-BDG-0242,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kanan,PHB-BDG-031,kawasan permukiman,-7.395772,109.6255
 PJU-BDG-0243,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,112,normal,kanan,PHB-BDG-031,dekat permukiman (14 m),-7.395797,109.625247
 PJU-BDG-0244,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,140,normal,kanan,PHB-BDG-007,dekat permukiman (35 m),-7.395825,109.624994
 PJU-BDG-0245,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,168,normal,kanan,PHB-BDG-007,dekat permukiman (53 m),-7.395857,109.624742
@@ -254,11 +254,11 @@ PJU-BDG-0252,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal
 PJU-BDG-0253,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,112,normal,kanan,PHB-BDG-016,kawasan permukiman,-7.396511,109.633591
 PJU-BDG-0254,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,140,normal,kiri,PHB-BDG-016,kawasan permukiman,-7.396764,109.633636
 PJU-BDG-0255,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,168,normal,kiri,PHB-BDG-016,kawasan permukiman,-7.397016,109.633638
-PJU-BDG-0256,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-028,kawasan permukiman,-7.397309,109.629908
+PJU-BDG-0256,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-023,kawasan permukiman,-7.397309,109.629908
 PJU-BDG-0257,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kiri,PHB-BDG-028,kawasan permukiman,-7.397542,109.629966
 PJU-BDG-0258,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kiri,PHB-BDG-028,kawasan permukiman,-7.397775,109.630063
 PJU-BDG-0259,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-038,kawasan permukiman,-7.396759,109.634657
-PJU-BDG-0260,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kanan,PHB-BDG-037,kawasan permukiman,-7.396508,109.634645
+PJU-BDG-0260,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kanan,PHB-BDG-038,kawasan permukiman,-7.396508,109.634645
 PJU-BDG-0261,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kanan,PHB-BDG-020,kawasan permukiman,-7.396257,109.634636
 PJU-BDG-0262,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,0,normal,kiri,PHB-BDG-008,dekat permukiman (19 m),-7.391072,109.628389
 PJU-BDG-0263,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-008,kawasan permukiman,-7.390998,109.62814
@@ -284,12 +284,12 @@ PJU-BDG-0282,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,58,normal
 PJU-BDG-0283,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,73,simpangan,kiri,PHB-BDG-011,simpangan (pos di titik temu jalan),-7.397049,109.6283
 PJU-BDG-0284,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-038,kawasan permukiman,-7.396581,109.634937
 PJU-BDG-0285,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kanan,PHB-BDG-038,kawasan permukiman,-7.396332,109.634916
-PJU-BDG-0286,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-027,kawasan permukiman,-7.394838,109.632397
-PJU-BDG-0287,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kiri,PHB-BDG-034,kawasan permukiman,-7.394996,109.632597
-PJU-BDG-0288,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kiri,PHB-BDG-034,kawasan permukiman,-7.39514,109.6328
-PJU-BDG-0289,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,112,normal,kiri,PHB-BDG-034,kawasan permukiman,-7.395269,109.633017
-PJU-BDG-0290,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,140,normal,kiri,PHB-BDG-034,dekat permukiman (0 m),-7.395373,109.633243
-PJU-BDG-0291,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,156,simpangan,kanan,PHB-BDG-034,simpangan (pos di titik temu jalan),-7.395474,109.633364
+PJU-BDG-0286,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-035,kawasan permukiman,-7.394838,109.632397
+PJU-BDG-0287,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,56,normal,kiri,PHB-BDG-035,kawasan permukiman,-7.394996,109.632597
+PJU-BDG-0288,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,84,normal,kiri,PHB-BDG-035,kawasan permukiman,-7.39514,109.6328
+PJU-BDG-0289,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,112,normal,kiri,PHB-BDG-035,kawasan permukiman,-7.395269,109.633017
+PJU-BDG-0290,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,140,normal,kiri,PHB-BDG-035,dekat permukiman (0 m),-7.395373,109.633243
+PJU-BDG-0291,Desa Bandingan,lokal,Jalan residential,TINGGI,90,7.0,28.0,156,simpangan,kanan,PHB-BDG-035,simpangan (pos di titik temu jalan),-7.395474,109.633364
 PJU-BDG-0292,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,168,normal,kiri,PHB-BDG-016,dekat permukiman (2 m),-7.395449,109.633482
 PJU-BDG-0293,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,196,normal,kanan,PHB-BDG-016,kawasan permukiman,-7.395536,109.633726
 PJU-BDG-0294,Desa Bandingan,lokal,Jalan residential,SEDANG,60,7.0,28.0,224,normal,kiri,PHB-BDG-016,dekat permukiman (2 m),-7.395483,109.63398
@@ -306,9 +306,9 @@ PJU-BDG-0304,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,
 PJU-BDG-0305,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-013,kawasan permukiman,-7.395799,109.630953
 PJU-BDG-0306,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-038,kawasan permukiman,-7.396582,109.634472
 PJU-BDG-0307,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-038,kawasan permukiman,-7.396833,109.634528
-PJU-BDG-0308,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-035,kawasan permukiman,-7.393655,109.62952
-PJU-BDG-0309,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-035,kawasan permukiman,-7.397756,109.627687
-PJU-BDG-0310,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-035,kawasan permukiman,-7.397612,109.62789
+PJU-BDG-0308,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-034,kawasan permukiman,-7.393655,109.62952
+PJU-BDG-0309,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-036,kawasan permukiman,-7.397756,109.627687
+PJU-BDG-0310,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kanan,PHB-BDG-036,kawasan permukiman,-7.397612,109.62789
 PJU-BDG-0311,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,0,normal,kiri,PHB-BDG-014,kawasan permukiman,-7.396221,109.62599
 PJU-BDG-0312,Desa Bandingan,lokal,Jalan residential,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-014,kawasan permukiman,-7.3963,109.626132
 PJU-BDG-0313,Desa Bandingan,lingkungan,Jalan service,RENDAH,40,6.5,26.0,0,normal,kiri,PHB-BDG-003,di luar permukiman,-7.392725,109.623296
@@ -320,11 +320,11 @@ PJU-BDG-0318,Desa Bandingan,lingkungan,Jalan service,SEDANG,40,6.5,26.0,130,norm
 PJU-BDG-0319,Desa Bandingan,lingkungan,Jalan service,SEDANG,40,6.5,26.0,156,normal,kiri,PHB-BDG-003,dekat permukiman (83 m),-7.393547,109.624442
 PJU-BDG-0320,Desa Bandingan,lingkungan,Jalan service,SEDANG,40,6.5,26.0,182,normal,kiri,PHB-BDG-003,dekat permukiman (85 m),-7.393719,109.624602
 PJU-BDG-0321,Desa Bandingan,lingkungan,Jalan service,SEDANG,40,6.5,26.0,208,normal,kiri,PHB-BDG-003,dekat permukiman (90 m),-7.393899,109.624755
-PJU-BDG-0322,Desa Bandingan,kolektor,Jalan tertiary,RENDAH,70,8.0,32.0,0,normal,kiri,PHB-BDG-040,di luar permukiman,-7.392969,109.623219
-PJU-BDG-0323,Desa Bandingan,kolektor,Jalan tertiary,RENDAH,70,8.0,32.0,32,normal,kiri,PHB-BDG-040,di luar permukiman,-7.393106,109.62348
-PJU-BDG-0324,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,64,normal,kiri,PHB-BDG-015,dekat permukiman (87 m),-7.393259,109.623726
-PJU-BDG-0325,Desa Bandingan,kolektor,Jalan tertiary,TINGGI,90,8.0,32.0,80,simpangan,kiri,PHB-BDG-015,simpangan (pos di titik temu jalan),-7.393338,109.623852
-PJU-BDG-0326,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,96,normal,kiri,PHB-BDG-015,dekat permukiman (73 m),-7.39342,109.623969
+PJU-BDG-0322,Desa Bandingan,kolektor,Jalan tertiary,RENDAH,70,8.0,32.0,0,normal,kiri,PHB-BDG-043,di luar permukiman,-7.392969,109.623219
+PJU-BDG-0323,Desa Bandingan,kolektor,Jalan tertiary,RENDAH,70,8.0,32.0,32,normal,kiri,PHB-BDG-043,di luar permukiman,-7.393106,109.62348
+PJU-BDG-0324,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,64,normal,kiri,PHB-BDG-043,dekat permukiman (87 m),-7.393259,109.623726
+PJU-BDG-0325,Desa Bandingan,kolektor,Jalan tertiary,TINGGI,90,8.0,32.0,80,simpangan,kiri,PHB-BDG-043,simpangan (pos di titik temu jalan),-7.393338,109.623852
+PJU-BDG-0326,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,96,normal,kiri,PHB-BDG-043,dekat permukiman (73 m),-7.39342,109.623969
 PJU-BDG-0327,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,128,normal,kiri,PHB-BDG-015,dekat permukiman (64 m),-7.393585,109.624206
 PJU-BDG-0328,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,160,normal,kiri,PHB-BDG-015,dekat permukiman (68 m),-7.39375,109.624444
 PJU-BDG-0329,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,4,normal,kiri,PHB-BDG-015,dekat permukiman (86 m),-7.393915,109.624682
@@ -333,19 +333,19 @@ PJU-BDG-0331,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,68,normal
 PJU-BDG-0332,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,100,normal,kiri,PHB-BDG-015,dekat permukiman (71 m),-7.394406,109.625397
 PJU-BDG-0333,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,132,normal,kiri,PHB-BDG-015,dekat permukiman (78 m),-7.394573,109.625637
 PJU-BDG-0334,Desa Bandingan,kolektor,Jalan tertiary,SEDANG,70,8.0,32.0,164,normal,kiri,PHB-BDG-015,dekat permukiman (67 m),-7.394769,109.625857
-PJU-BDG-0335,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-035,kawasan permukiman,-7.397368,109.628005
-PJU-BDG-0336,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,56,normal,kiri,PHB-BDG-035,kawasan permukiman,-7.397181,109.628176
+PJU-BDG-0335,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,28,normal,kiri,PHB-BDG-036,kawasan permukiman,-7.397368,109.628005
+PJU-BDG-0336,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,56,normal,kiri,PHB-BDG-036,kawasan permukiman,-7.397181,109.628176
 PJU-BDG-0337,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,84,normal,kiri,PHB-BDG-011,kawasan permukiman,-7.397005,109.62836
 PJU-BDG-0338,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,112,normal,kiri,PHB-BDG-026,kawasan permukiman,-7.396835,109.628547
 PJU-BDG-0339,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,140,normal,kiri,PHB-BDG-026,dekat permukiman (1 m),-7.396666,109.628738
 PJU-BDG-0340,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,168,normal,kiri,PHB-BDG-026,dekat permukiman (22 m),-7.39657,109.628982
 PJU-BDG-0341,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,196,normal,kiri,PHB-BDG-026,dekat permukiman (48 m),-7.396506,109.629228
-PJU-BDG-0342,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,224,normal,kiri,PHB-BDG-035,dekat permukiman (40 m),-7.396443,109.629474
+PJU-BDG-0342,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,224,normal,kiri,PHB-BDG-026,dekat permukiman (40 m),-7.396443,109.629474
 PJU-BDG-0343,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,252,normal,kiri,PHB-BDG-023,dekat permukiman (12 m),-7.396422,109.629733
 PJU-BDG-0344,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,280,normal,kanan,PHB-BDG-023,kawasan permukiman,-7.396351,109.629898
-PJU-BDG-0345,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,308,normal,kiri,PHB-BDG-035,dekat permukiman (8 m),-7.39611,109.629804
-PJU-BDG-0346,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,336,normal,kiri,PHB-BDG-035,dekat permukiman (24 m),-7.395848,109.629858
-PJU-BDG-0347,Desa Bandingan,lokal,Jalan unclassified,TINGGI,90,7.0,28.0,351,simpangan,kiri,PHB-BDG-013,simpangan (pos di titik temu jalan),-7.39576,109.629944
+PJU-BDG-0345,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,308,normal,kiri,PHB-BDG-039,dekat permukiman (8 m),-7.39611,109.629804
+PJU-BDG-0346,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,336,normal,kiri,PHB-BDG-039,dekat permukiman (24 m),-7.395848,109.629858
+PJU-BDG-0347,Desa Bandingan,lokal,Jalan unclassified,TINGGI,90,7.0,28.0,351,simpangan,kiri,PHB-BDG-039,simpangan (pos di titik temu jalan),-7.39576,109.629944
 PJU-BDG-0348,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,364,normal,kanan,PHB-BDG-013,dekat permukiman (24 m),-7.395655,109.63001
 PJU-BDG-0349,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,392,normal,kanan,PHB-BDG-022,dekat permukiman (44 m),-7.395403,109.630002
 PJU-BDG-0350,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,420,normal,kanan,PHB-BDG-022,dekat permukiman (69 m),-7.395152,109.629994
@@ -371,8 +371,8 @@ PJU-BDG-0369,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,896,norm
 PJU-BDG-0370,Desa Bandingan,lokal,Jalan unclassified,SEDANG,60,7.0,28.0,924,normal,kiri,PHB-BDG-025,dekat permukiman (5 m),-7.392063,109.631819
 PJU-BDG-0371,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,952,normal,kiri,PHB-BDG-025,kawasan permukiman,-7.392081,109.632074
 PJU-BDG-0372,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,980,normal,kiri,PHB-BDG-001,kawasan permukiman,-7.392096,109.632359
-PJU-BDG-0373,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,1008,normal,kiri,PHB-BDG-032,kawasan permukiman,-7.392109,109.632579
-PJU-BDG-0374,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,1036,normal,kiri,PHB-BDG-032,kawasan permukiman,-7.392115,109.632833
+PJU-BDG-0373,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,1008,normal,kiri,PHB-BDG-033,kawasan permukiman,-7.392109,109.632579
+PJU-BDG-0374,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,1036,normal,kiri,PHB-BDG-033,kawasan permukiman,-7.392115,109.632833
 PJU-BDG-0375,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,1064,normal,kanan,PHB-BDG-033,kawasan permukiman,-7.392173,109.633086
 PJU-BDG-0376,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,1092,normal,kiri,PHB-BDG-033,kawasan permukiman,-7.392127,109.633342
 PJU-BDG-0377,Desa Bandingan,lokal,Jalan unclassified,TINGGI,60,7.0,28.0,1120,normal,kiri,PHB-BDG-010,kawasan permukiman,-7.392144,109.633595
