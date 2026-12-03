@@ -1060,55 +1060,181 @@ def main():
             tujuan.extend(g)
             klaster.remove(g)
 
-    # 6) tiang panel, pohon kabel, susut tegangan
+    # 5b) Optimasi batas klaster (2-opt / swap): berantas klaster terbelah & tumpang tindih
+    lamp_dist = {id(l): dijkstra(l["_node"])[0] for l in lampu}
+
+    def mst_skor(g, blok_lain):
+        if len(g) <= 1:
+            return 0.0
+        g_nodes = {l["_node"] for l in g}
+        blok = blok_lain - g_nodes
+        d_blok = {id(l): dijkstra(l["_node"], blokir=blok)[0] for l in g}
+        sisa_m = list(g[1:])
+        masuk = [g[0]]
+        tot = 0.0
+        while sisa_m:
+            best_d, best_l = 1e12, None
+            for lm in sisa_m:
+                for li in masuk:
+                    db = d_blok[id(li)].get(lm["_node"], 1e12)
+                    if db < 1e11:
+                        d = db
+                    else:
+                        d = 5000.0 + lamp_dist[id(li)].get(lm["_node"], 1e9)
+                    if d < best_d:
+                        best_d, best_l = d, lm
+            tot += best_d
+            masuk.append(best_l)
+            sisa_m.remove(best_l)
+        return tot
+
+    for _iter in range(8):
+        berubah = False
+        all_nodes = {l["_node"] for g in klaster for l in g}
+        for i in range(len(klaster)):
+            gi = klaster[i]
+            if len(gi) <= 6:
+                continue
+            gi_nodes = {l["_node"] for l in gi}
+            si = mst_skor(gi, all_nodes - gi_nodes)
+            for l in list(gi):
+                if len(gi) <= 6:
+                    break
+                terbaik = None
+                for j in range(len(klaster)):
+                    if i == j or len(klaster[j]) >= 11:
+                        continue
+                    gj = klaster[j]
+                    if min(lamp_dist[id(l)].get(lj["_node"], 1e12) for lj in gj) > 130.0:
+                        continue
+                    gj_nodes = {x["_node"] for x in gj}
+                    sj = mst_skor(gj, all_nodes - gj_nodes)
+                    gi2 = [x for x in gi if x is not l]
+                    gj2 = gj + [l]
+                    si2 = mst_skor(gi2, all_nodes - {x["_node"] for x in gi2})
+                    sj2 = mst_skor(gj2, all_nodes - {x["_node"] for x in gj2})
+                    delta = (si2 + sj2) - (si + sj)
+                    if delta < -8.0 and (terbaik is None or delta < terbaik[0]):
+                        terbaik = (delta, j, si2)
+                if terbaik is not None:
+                    _, j, si2 = terbaik
+                    gi.remove(l)
+                    klaster[j].append(l)
+                    si = si2
+                    berubah = True
+        all_nodes = {l["_node"] for g in klaster for l in g}
+        for i in range(len(klaster)):
+            for j in range(i + 1, len(klaster)):
+                gi, gj = klaster[i], klaster[j]
+                if min(lamp_dist[id(a)].get(b["_node"], 1e12) for a in gi for b in gj) > 130.0:
+                    continue
+                si = mst_skor(gi, all_nodes - {x["_node"] for x in gi})
+                sj = mst_skor(gj, all_nodes - {x["_node"] for x in gj})
+                best_swap = None
+                for a in gi:
+                    for b in gj:
+                        gi2 = [x for x in gi if x is not a] + [b]
+                        gj2 = [x for x in gj if x is not b] + [a]
+                        si2 = mst_skor(gi2, all_nodes - {x["_node"] for x in gi2})
+                        sj2 = mst_skor(gj2, all_nodes - {x["_node"] for x in gj2})
+                        delta = (si2 + sj2) - (si + sj)
+                        if delta < -12.0 and (best_swap is None or delta < best_swap[0]):
+                            best_swap = (delta, a, b)
+                if best_swap is not None:
+                    _, a, b = best_swap
+                    gi.remove(a)
+                    gj.remove(b)
+                    gi.append(b)
+                    gj.append(a)
+                    berubah = True
+        if not berubah:
+            break
+
+    # 6) tiang panel (titik awal), pohon kabel MST tiang-ke-tiang, susut tegangan
     panel_list = []
     kabel_polylines = []
     for nomor_panel, grup in enumerate(klaster, start=1):
         panel_id = f"PHB-BDG-{nomor_panel:03d}"
         for l in grup:
             l["panel_id"] = panel_id
-        pilih, skor = None, None
-        for l in grup:
-            j, _ = dijkstra(l["_node"])
-            s = sum(j.get(m["_node"], 1e12) for m in grup)
-            penalti = 1e6 if l["zona"] == "simpangan" else 0.0
-            if skor is None or (s + penalti) < skor:
-                skor, pilih = s + penalti, l
-        jarak, asal = dijkstra(pilih["_node"])
-        akar = pilih["_node"]
-        lampu_node = defaultdict(list)
-        for l in grup:
-            lampu_node[l["_node"]].append(l)
-        anak = defaultdict(list)
-        for n, a in asal.items():
-            if a is not None:
-                anak[a].append(n)
-        amps = {}
 
-        def kumpul(n):
-            total = sum(l["ampere"] for l in lampu_node.get(n, ()))
-            for m in anak.get(n, ()):
-                total += kumpul(m)
-            amps[n] = total
-            return total
+        # bangun MST langsung antar-tiang lampu di grup
+        grup_mst_edges = []
+        masuk = [grup[0]]
+        sisa_m = list(grup[1:])
+        while sisa_m:
+            best = None
+            for lm in sisa_m:
+                for li in masuk:
+                    dr = lamp_dist[id(li)].get(lm["_node"], 1e12)
+                    ds = haversine((li["lon"], li["lat"]), (lm["lon"], lm["lat"]))
+                    skor_e = dr + 0.25 * ds
+                    if best is None or skor_e < best[0]:
+                        best = (skor_e, li, lm, max(dr, ds))
+            _, li, lm, w_e = best
+            grup_mst_edges.append((li, lm, w_e))
+            masuk.append(lm)
+            sisa_m.remove(lm)
 
-        kumpul(akar)
+        adj_l = defaultdict(list)
+        for u, v, w_e in grup_mst_edges:
+            adj_l[id(u)].append((v, w_e))
+            adj_l[id(v)].append((u, w_e))
+
+        def tree_bfs(root_l):
+            jar = {id(root_l): 0.0}
+            par = {id(root_l): None}
+            q = [root_l]
+            while q:
+                u = q.pop(0)
+                for v, w_e in adj_l[id(u)]:
+                    if id(v) not in jar:
+                        jar[id(v)] = jar[id(u)] + w_e
+                        par[id(v)] = u
+                        q.append(v)
+            return jar, par
+
+        pilih, skor_p = None, None
+        for l in grup:
+            jr, _ = tree_bfs(l)
+            s_tot = sum(jr.values()) + (1e6 if l["zona"] == "simpangan" else 0.0)
+            if skor_p is None or s_tot < skor_p:
+                skor_p, pilih = s_tot, l
+
+        jarak_l, asal_l = tree_bfs(pilih)
+        anak_l = defaultdict(list)
+        for l in grup:
+            p_l = asal_l[id(l)]
+            if p_l is not None:
+                anak_l[id(p_l)].append(l)
+
+        amps_l = {}
+
+        def kumpul_l(l):
+            tot = l["ampere"]
+            for ch in anak_l[id(l)]:
+                tot += kumpul_l(ch)
+            amps_l[id(l)] = tot
+            return tot
+
+        kumpul_l(pilih)
+        edge_w = {(min(id(u), id(v)), max(id(u), id(v))): w for u, v, w in grup_mst_edges}
         r_loop = R_LOOP_OHM_KM["2x10"]
         drop_maks = 0.0
         for l in grup:
-            n, v = l["_node"], 0.0
-            while n != akar:
-                a = asal[n]
-                v += amps[n] * (r_loop / 1000.0) * sisi_w[(min(n, a), max(n, a))]
-                n = a
+            cur, v = l, 0.0
+            while cur is not pilih:
+                par = asal_l[id(cur)]
+                w_e = edge_w[(min(id(cur), id(par)), max(id(cur), id(par)))]
+                v += amps_l[id(cur)] * (r_loop / 1000.0) * w_e
+                cur = par
             drop_maks = max(drop_maks, v)
         drop_pct = drop_maks / TEGANGAN * 100.0
         kabel = "TIC 2x10 mm2"
         if drop_pct > DROP_MAKS_PCT:
             kabel = "TIC 2x16 mm2"
             drop_pct *= R_LOOP_OHM_KM["2x16"] / R_LOOP_OHM_KM["2x10"]
-        kabel_m = sum(sisi_w[(min(n, asal[n]), max(n, asal[n]))]
-                      for n in amps if n != akar and amps[n] > 1e-9)
+        kabel_m = sum(w for _, _, w in grup_mst_edges)
 
         va = sum(l["watt"] / FAKTOR_DAYA for l in grup)
         rendah = sum(1 for l in grup if l["prioritas"] == "RENDAH") / len(grup)
@@ -1121,7 +1247,7 @@ def main():
             "daya_kw": round(va / 1000.0, 2),
             "arus_a": round(va / TEGANGAN, 1),
             "jaringan_m": round(kabel_m),
-            "cakupan_m": round(max(jarak[l["_node"]] for l in grup)),
+            "cakupan_m": round(max(jarak_l.values())),
             "drop_pct": round(drop_pct, 2),
             "kabel": kabel,
             "lat": pilih["lat"], "lon": pilih["lon"],
@@ -1131,54 +1257,42 @@ def main():
         panel_list.append(panel)
         if not panel["skema"].startswith("meterisasi"):
             continue
-        # poliline kabel: sisi pohon dirantai per himpunan lampu di hilirnya
-        node_hilir = defaultdict(list)
-        for l in grup:
-            n = l["_node"]
-            while n is not None:
-                node_hilir[n].append(id(l))
-                n = asal[n]
-        grup_sisi = defaultdict(list)
-        for n, ids in node_hilir.items():
-            if n == akar or not ids:
-                continue
-            grup_sisi[frozenset(ids)].append((asal[n], n))
-        def koor_simpul(n):
-            ls = lampu_node.get(n)
-            if ls:
-                return [ls[0]["lon"], ls[0]["lat"]]
-            return [round(nodes[n][0], 6), round(nodes[n][1], 6)]
+        # rangkai kabel berawal dari panel PHB (pilih) dari tiang ke tiang mengikuti pohon MST
+        jalan_asal_cache = {}
 
-        for ids, sisi in grup_sisi.items():
-            tet = defaultdict(list)
-            for a, b in sisi:
-                tet[a].append(b)
-                tet[b].append(a)
-            mulai = min((x for x in tet if len(tet[x]) == 1),
-                        key=lambda x: jarak.get(x, 1e18))
-            lintasan = [mulai]
-            lihat = {mulai}
-            while True:
-                lanjut = [m for m in tet[lintasan[-1]] if m not in lihat]
-                if not lanjut:
-                    break
-                lintasan.append(lanjut[0])
-                lihat.add(lanjut[0])
-            kabel_polylines.append({
-                "panel": panel_id,
-                "koordinat": [koor_simpul(n) for n in lintasan],
-            })
-        # jika satu simpul jalan memiliki >1 tiang lampu (mis. sisi berlawanan),
-        # tambahkan 1x segmen sambungan ke tiap tiang tambahan (di luar loop grup_sisi)
-        for ls in lampu_node.values():
-            for l_ekstra in ls[1:]:
+        def rute_tiang(l1, l2):
+            dr = lamp_dist[id(l1)].get(l2["_node"], 1e12)
+            ds = haversine((l1["lon"], l1["lat"]), (l2["lon"], l2["lat"]))
+            if l1["_node"] == l2["_node"] or dr <= 1.35 * ds + 10.0 or ds <= 55.0:
+                return [[l1["lon"], l1["lat"]], [l2["lon"], l2["lat"]]]
+            if l1["_node"] not in jalan_asal_cache:
+                jalan_asal_cache[l1["_node"]] = dijkstra(l1["_node"])[1]
+            asl = jalan_asal_cache[l1["_node"]]
+            path_n = []
+            cur = l2["_node"]
+            while cur is not None:
+                path_n.append(cur)
+                cur = asl.get(cur)
+            path_n.reverse()
+            if len(path_n) <= 2:
+                return [[l1["lon"], l1["lat"]], [l2["lon"], l2["lat"]]]
+            pts_r = [[l1["lon"], l1["lat"]]]
+            for n_mid in path_n[1:-1]:
+                if min(haversine(nodes[n_mid], (l1["lon"], l1["lat"])),
+                       haversine(nodes[n_mid], (l2["lon"], l2["lat"]))) > 14.0:
+                    pts_r.append([round(nodes[n_mid][0], 6), round(nodes[n_mid][1], 6)])
+            pts_r.append([l2["lon"], l2["lat"]])
+            return pts_r
+
+        antre_k = [pilih]
+        while antre_k:
+            induk = antre_k.pop(0)
+            for anak_i in anak_l[id(induk)]:
                 kabel_polylines.append({
                     "panel": panel_id,
-                    "koordinat": [
-                        [ls[0]["lon"], ls[0]["lat"]],
-                        [l_ekstra["lon"], l_ekstra["lat"]],
-                    ],
+                    "koordinat": rute_tiang(induk, anak_i),
                 })
+                antre_k.append(anak_i)
 
     jml_pp = sorted(p["jumlah_lampu"] for p in panel_list)
     print(f"Panel PHB-PJU: {len(panel_list)} "

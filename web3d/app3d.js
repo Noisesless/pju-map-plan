@@ -14,7 +14,7 @@ const WARNA = {
 };
 
 let renderer, scene, camera, controls, dem, D;
-let malam = false, relief = 2.5, faktorRadius = 1;
+let malam = false, relief = 1.5, faktorRadius = 1;
 let datum = 0, rentangRelief = 1;   // datum = elevasi minimum desa (m)
 const lapisanObj = {};      // nama -> Object3D utk toggle
 const lampuInst = {};       // referensi instanced mesh utk raycast
@@ -229,21 +229,29 @@ function buatTerrain() {
 }
 
 function pita(garis, lebar, warna, angkat) {
-  // quad strip mengikuti polyline; y dari DEM
+  // resample segmen > 12 m agar kontur jalan mengikuti segitiga DEM dengan mulus
+  const pts = [garis[0]];
+  for (let i = 1; i < garis.length; i++) {
+    const [ax, az] = garis[i - 1], [bx, bz] = garis[i];
+    const seg = Math.hypot(bx - ax, bz - az);
+    const n = Math.max(1, Math.ceil(seg / 12));
+    for (let k = 1; k <= n; k++) {
+      const f = k / n;
+      pts.push([ax + (bx - ax) * f, az + (bz - az) * f]);
+    }
+  }
   const pos = [], idx = [];
-  for (let i = 0; i < garis.length; i++) {
-    const [x, z] = garis[i];
-    const prev = garis[Math.max(0, i - 1)], next = garis[Math.min(garis.length - 1, i + 1)];
+  for (let i = 0; i < pts.length; i++) {
+    const [x, z] = pts[i];
+    const prev = pts[Math.max(0, i - 1)], next = pts[Math.min(pts.length - 1, i + 1)];
     let dx = next[0] - prev[0], dz = next[1] - prev[1];
     const L = Math.hypot(dx, dz) || 1;
     const nx = dz / L, nz = -dx / L;
     const y = elevDi(x, z) + angkat;
     pos.push(x + nx * lebar / 2, y, z + nz * lebar / 2);
     pos.push(x - nx * lebar / 2, y, z - nz * lebar / 2);
-    if (i < garis.length - 1) {
+    if (i < pts.length - 1) {
       const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-      // lilitan harus menghadap ATAS: (b-a)x(c-a) = +y.
-      // urutan (a,c,b) dulu menghadap bawah sehingga pita ter-cull dari atas.
       idx.push(a, b, c, b, d, c);
     }
   }
@@ -562,29 +570,46 @@ function buatPanel() {
 function buatKabel() {
   const pos = [];
   const SUB = 6;
-  const tinggiDi = (x, z, defH) => {
+  const lampuDi = (x, z) => {
     for (let j = 0; j < D.lampu.length; j++) {
       const l = D.lampu[j];
       const dx = l.x - x, dz = l.z - z;
-      if (dx * dx + dz * dz < 1.0) return l.h - 0.3;
+      if (dx * dx + dz * dz < 1.0) return l;
     }
-    return defH;
+    return null;
   };
   D.kabel.forEach(k => {
-    for (let i = 0; i < k.pts.length - 1; i++) {
+    const m = k.pts.length;
+    const hAwal = (lampuDi(k.pts[0][0], k.pts[0][1])?.h ?? k.h1) - 0.3;
+    const hAkhir = (lampuDi(k.pts[m - 1][0], k.pts[m - 1][1])?.h ?? k.h2) - 0.3;
+    const tinggiSimpul = k.pts.map((pt, idx) => {
+      const l = lampuDi(pt[0], pt[1]);
+      if (l) return l.h - 0.3;
+      const frac = m > 1 ? idx / (m - 1) : 0;
+      return hAwal + (hAkhir - hAwal) * frac;
+    });
+    for (let i = 0; i < m - 1; i++) {
       const a = k.pts[i], b = k.pts[i + 1];
-      const ha = tinggiDi(a[0], a[1], i === 0 ? k.h1 : (k.h1 + k.h2) * 0.5);
-      const hb = tinggiDi(b[0], b[1], i === k.pts.length - 2 ? k.h2 : (k.h1 + k.h2) * 0.5);
+      const ha = tinggiSimpul[i], hb = tinggiSimpul[i + 1];
       let prev = null;
       for (let t = 0; t <= SUB; t++) {
         const f = t / SUB;
         const x = a[0] + (b[0] - a[0]) * f;
         const z = a[1] + (b[1] - a[1]) * f;
-        const y = elevDi(x, z) + (ha + (hb - ha) * f) - Math.sin(Math.PI * f) * 0.65;
+        const y = elevDi(x, z) + (ha + (hb - ha) * f) - Math.sin(Math.PI * f) * 0.55;
         if (prev) pos.push(prev[0], prev[1], prev[2], x, y, z);
         prev = [x, y, z];
       }
     }
+  });
+  // sambungan naik dari puncak kabinet PHB-PJU ke kepala tiang induknya
+  D.panel.forEach(b => {
+    const l = lampuDi(b.x, b.z);
+    if (!l) return;
+    const px = b.x + 0.58;
+    const yPanel = Math.max(elevDi(b.x, b.z), elevDi(px, b.z)) + 3.05;
+    const yTiang = elevDi(b.x, b.z) + l.h - 0.3;
+    pos.push(px, yPanel, b.z, b.x, yTiang, b.z);
   });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

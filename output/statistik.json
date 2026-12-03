@@ -114,21 +114,21 @@
     "biaya_kabel_per_m_rp": 25000.0
   },
   "topologi": {
-    "panjang_jaringan_km": 10.0,
-    "drop_maks_pct": 0.45,
+    "panjang_jaringan_km": 9.99,
+    "drop_maks_pct": 0.36,
     "kabel_2x16": 0,
     "kandidat_pjuts": 0,
     "lampu_per_panel": {
       "min": 6,
-      "median": 10,
+      "median": 9,
       "maks": 11
     }
   },
   "biaya": {
-    "investasi_total_rp": 6075925000,
+    "investasi_total_rp": 6075650000,
     "tiang_lampu_rp": 4966000000,
     "panel_phb_rp": 860000000,
-    "kabel_rp": 249925000,
+    "kabel_rp": 249650000,
     "listrik_meterisasi_tahunan_rp": 138311932,
     "listrik_abonemen_tahunan_rp": 156651385,
     "kwh_per_tahun": 95718
@@ -137,6 +137,6 @@
     "daya_total_watt": 23840,
     "daya_total_va": 25095,
     "kwh_per_tahun": 95718,
-    "biaya_investasi_rp": 6075925000
+    "biaya_investasi_rp": 6075650000
   }
 }
