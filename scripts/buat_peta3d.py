@@ -436,9 +436,15 @@ def utama():
         })
 
     pohon = []
-    for lon, lat, skala in ambil_pohon_dari_repo(batas):
-        x, z = ke_lokal(lon, lat)
-        pohon.append([round(x, 1), round(z, 1), round(skala, 2)])
+    if os.path.isdir(REPO_WEB):
+        for lon, lat, skala in ambil_pohon_dari_repo(batas):
+            x, z = ke_lokal(lon, lat)
+            pohon.append([round(x, 1), round(z, 1), round(skala, 2)])
+    else:
+        peta3d_lama = os.path.join(WEB3D, "data", "peta3d.json")
+        if os.path.isfile(peta3d_lama):
+            pohon = json.load(open(peta3d_lama, encoding="utf-8")).get("pohon", [])
+            print(f"REPO_WEB tidak ada — pakai {len(pohon)} pohon dari peta3d.json lama")
 
     # --- bangunan 3D: jejak OSM di dalam bbox peta ----------------------------
     # tinggi: tag height / building:levels bila ada; kalau tidak, tebakan dari

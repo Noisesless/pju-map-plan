@@ -465,18 +465,18 @@ function buatLampu() {
 // sprite label teks — identitas panel PHB yang selalu menghadap kamera
 function teksSprite(teks) {
   const cv = document.createElement('canvas');
-  cv.width = 256; cv.height = 96;
+  cv.width = 384; cv.height = 96;
   const g = cv.getContext('2d');
-  g.fillStyle = 'rgba(7,26,28,0.86)';
-  g.fillRect(6, 6, 244, 84);
+  g.fillStyle = 'rgba(7,26,28,0.88)';
+  g.fillRect(6, 6, 372, 84);
   g.strokeStyle = '#3fd0c0';
   g.lineWidth = 6;
-  g.strokeRect(6, 6, 244, 84);
+  g.strokeRect(6, 6, 372, 84);
   g.fillStyle = '#eafffb';
-  g.font = 'bold 46px Consolas, monospace';
+  g.font = 'bold 42px Consolas, monospace';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(teks, 128, 50);
+  g.fillText(teks, 192, 50);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({
     map: new THREE.CanvasTexture(cv),
     transparent: true,
@@ -520,26 +520,28 @@ function buatPanel() {
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
   D.panel.forEach((b, i) => {
-    const y = elevDi(b.x, b.z);
-    m.compose(p.set(b.x, y + 1.9, b.z), q, s.set(1, 1, 1));   // kabinet
+    const px = b.x + 0.58, pz = b.z;
+    const y = Math.max(elevDi(b.x, b.z), elevDi(px, pz));
+    m.compose(p.set(px, y + 2.25, pz), q, s.set(1, 1, 1));   // kabinet
     kotak.setMatrixAt(i, m);
-    m.compose(p.set(b.x, y + 2.7, b.z), q, s.set(1, 1, 1));   // atap
+    m.compose(p.set(px, y + 3.05, pz), q, s.set(1, 1, 1));   // atap
     atap.setMatrixAt(i, m);
-    m.compose(p.set(b.x, y + 0.6, b.z), q, s.set(1, 1, 1));   // pedestal
+    m.compose(p.set(px, y + 0.95, pz), q, s.set(1, 1, 1));   // pedestal
     tiangPanel.setMatrixAt(i, m);
-    m.compose(p.set(b.x, y + 0.4, b.z), q, s.set(1, 1, 1));   // cincin tanah
+    m.compose(p.set(b.x, y + 0.55, b.z), q, s.set(1, 1, 1));   // cincin tanah
     cincin.setMatrixAt(i, m);
-    m.compose(p.set(b.x, y + 8, b.z), q, s.set(1, 16, 1));    // suar menjulang
+    m.compose(p.set(px, y + 8.35, pz), q, s.set(1, 16, 1));    // suar menjulang
     suar.setMatrixAt(i, m);
   });
 
   // label "PHB-xx" melayang di atas kabinet (lapisan sendiri, bisa dimatikan)
   const labelGrup = new THREE.Group();
   D.panel.forEach((b, i) => {
-    const y = elevDi(b.x, b.z);
+    const px = b.x + 0.58;
+    const y = Math.max(elevDi(b.x, b.z), elevDi(px, b.z));
     const sp = teksSprite(b.id || ('PHB-' + String(i + 1).padStart(2, '0')));
-    sp.position.set(b.x, y + 4.6, b.z);
-    sp.scale.set(6.4, 2.4, 1);
+    sp.position.set(px, y + 5.0, b.z);
+    sp.scale.set(9.0, 2.25, 1);
     sp.renderOrder = 999;
     labelGrup.add(sp);
   });
@@ -560,15 +562,25 @@ function buatPanel() {
 function buatKabel() {
   const pos = [];
   const SUB = 6;
+  const tinggiDi = (x, z, defH) => {
+    for (let j = 0; j < D.lampu.length; j++) {
+      const l = D.lampu[j];
+      const dx = l.x - x, dz = l.z - z;
+      if (dx * dx + dz * dz < 1.0) return l.h - 0.3;
+    }
+    return defH;
+  };
   D.kabel.forEach(k => {
     for (let i = 0; i < k.pts.length - 1; i++) {
       const a = k.pts[i], b = k.pts[i + 1];
+      const ha = tinggiDi(a[0], a[1], i === 0 ? k.h1 : (k.h1 + k.h2) * 0.5);
+      const hb = tinggiDi(b[0], b[1], i === k.pts.length - 2 ? k.h2 : (k.h1 + k.h2) * 0.5);
       let prev = null;
       for (let t = 0; t <= SUB; t++) {
         const f = t / SUB;
         const x = a[0] + (b[0] - a[0]) * f;
         const z = a[1] + (b[1] - a[1]) * f;
-        const y = elevDi(x, z) + (k.h1 + (k.h2 - k.h1) * f) - Math.sin(Math.PI * f) * 0.9;
+        const y = elevDi(x, z) + (ha + (hb - ha) * f) - Math.sin(Math.PI * f) * 0.65;
         if (prev) pos.push(prev[0], prev[1], prev[2], x, y, z);
         prev = [x, y, z];
       }

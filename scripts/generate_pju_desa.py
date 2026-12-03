@@ -52,7 +52,8 @@ NAMA_KELAS = {"arteri": "Arteri", "kolektor": "Kolektor", "lokal": "Lokal",
 # Offset tiang dari garis tengah jalan, per kelas. Penempatan selang-seling
 # (zig-zag kiri-kanan, tak ada lampu berhadapan); jalan lokal/lingkungan satu
 # sisi konsisten sepanjang rantai.
-OFFSET_TIANG = {"arteri": 5.0, "kolektor": 4.0, "lokal": 2.5, "lingkungan": 2.5}
+OFFSET_TIANG = {"arteri": 5.0, "kolektor": 4.0, "lokal": 3.0, "lingkungan": 2.3}
+LEBAR_SETENGAH_3D = {"arteri": 4.0, "kolektor": 3.0, "lokal": 2.25, "lingkungan": 1.5}
 ZONA_SIMPANG = 30.0         # radius diperapat di simpangan (skala desa)
 ZONA_TIKUNGAN_DEG = 25.0
 FAKTOR_DENSIFIKASI = 0.5
@@ -546,18 +547,55 @@ def main():
     lampu = []
     nomor = 0
 
+    part_bbs = [
+        (min(p[0] for p in pt["pts"]) - 0.0005, min(p[1] for p in pt["pts"]) - 0.0005,
+         max(p[0] for p in pt["pts"]) + 0.0005, max(p[1] for p in pt["pts"]) + 0.0005,
+         pt["pts"], LEBAR_SETENGAH_3D.get(pt["kelas"]["kode"], 2.25) + 0.6)
+        for pt in parts
+    ]
+
+    def jarak_aman_jalan(plon, plat):
+        """Jarak minimum (meter) titik ke tepi badan jalan manapun (negatif = masuk jalan)."""
+        terdekat = 1e9
+        for x0, y0, x1, y1, rpts, min_aman in part_bbs:
+            if not (x0 <= plon <= x1 and y0 <= plat <= y1):
+                continue
+            d = jarak_titik_ke_garis((plon, plat), rpts) - min_aman
+            if d < terdekat:
+                terdekat = d
+        return terdekat
+
     def tambah_lampu(part, idx_part, s_lokal, tanda, zona_name, rj, c_global):
         nonlocal nomor
         kelas = part["kelas"]
         lon, lat, dx, dy = titik_di(part, s_lokal)
         kx_ = kx_lat(lat)
-        mx, my = lon * kx_, lat * KY
+        mx0, my0 = lon * kx_, lat * KY
         L = math.hypot(dx, dy)
+        base_off = OFFSET_TIANG[kelas["kode"]]
+        plon, plat = lon, lat
+        tanda_pakai = tanda
         if L > 1e-12:
             nx, ny = dy / L, -dx / L
-            mx, my = (mx + tanda * nx * OFFSET_TIANG[kelas["kode"]],
-                      my + tanda * ny * OFFSET_TIANG[kelas["kode"]])
-        plon, plat = mx / kx_, my / KY
+            kandidat = []
+            for mult in (1.0, 1.35, 1.75):
+                for sgn in (tanda, -tanda):
+                    cx = (mx0 + sgn * nx * base_off * mult) / kx_
+                    cy = (my0 + sgn * ny * base_off * mult) / KY
+                    aman = jarak_aman_jalan(cx, cy)
+                    kandidat.append((aman >= 0, -mult, aman, cx, cy, sgn))
+            if not any(k[0] for k in kandidat):
+                for mult in (1.3, 1.8, 2.5, 3.2):
+                    for k_ang in range(8):
+                        ang = k_ang * math.pi / 4.0
+                        ux, uy = math.cos(ang), math.sin(ang)
+                        cx = (mx0 + ux * base_off * mult) / kx_
+                        cy = (my0 + uy * base_off * mult) / KY
+                        aman = jarak_aman_jalan(cx, cy)
+                        sgn = tanda if (ux * nx + uy * ny) >= 0 else -tanda
+                        kandidat.append((aman >= 0, -mult - 10, aman, cx, cy, sgn))
+            terbaik = max(kandidat, key=lambda t: (t[0], t[1], t[2]))
+            plon, plat, tanda_pakai = terbaik[3], terbaik[4], terbaik[5]
         dalam_perm = perm_layer.dalam(plon, plat)
         if zona_name == "simpangan":
             prio, watt, alasan = "TINGGI", max(kelas["watt"], 90), "simpangan (pos di titik temu jalan)"
@@ -592,7 +630,7 @@ def main():
             "jarak": kelas["jarak"],
             "rantau_m": round(s_lokal),
             "zona": zona_name,
-            "sisi": "kanan" if tanda > 0 else "kiri",
+            "sisi": "kanan" if tanda_pakai > 0 else "kiri",
             "alasan": alasan,
             "part_i": idx_part,
             "chain_m": s_lokal,
@@ -986,8 +1024,9 @@ def main():
         for l in grup:
             j, _ = dijkstra(l["_node"])
             s = sum(j.get(m["_node"], 1e12) for m in grup)
-            if skor is None or s < skor:
-                skor, pilih = s, l
+            penalti = 1e6 if l["zona"] == "simpangan" else 0.0
+            if skor is None or (s + penalti) < skor:
+                skor, pilih = s + penalti, l
         jarak, asal = dijkstra(pilih["_node"])
         akar = pilih["_node"]
         lampu_node = defaultdict(list)
@@ -1072,11 +1111,27 @@ def main():
                     break
                 lintasan.append(lanjut[0])
                 lihat.add(lanjut[0])
+            def koor_simpul(n):
+                ls = lampu_node.get(n)
+                if ls:
+                    return [ls[0]["lon"], ls[0]["lat"]]
+                return [round(nodes[n][0], 6), round(nodes[n][1], 6)]
+
             kabel_polylines.append({
                 "panel": panel_id,
-                "koordinat": [[round(nodes[n][0], 6), round(nodes[n][1], 6)]
-                              for n in lintasan],
+                "koordinat": [koor_simpul(n) for n in lintasan],
             })
+            # jika satu simpul jalan memiliki >1 tiang lampu (mis. sisi berlawanan),
+            # tambahkan segmen sambungan ke tiap tiang tambahan agar semua tersambung
+            for ls in lampu_node.values():
+                for l_ekstra in ls[1:]:
+                    kabel_polylines.append({
+                        "panel": panel_id,
+                        "koordinat": [
+                            [ls[0]["lon"], ls[0]["lat"]],
+                            [l_ekstra["lon"], l_ekstra["lat"]],
+                        ],
+                    })
 
     jml_pp = sorted(p["jumlah_lampu"] for p in panel_list)
     print(f"Panel PHB-PJU: {len(panel_list)} "

@@ -3,7 +3,7 @@
   "kecamatan": "Bawang",
   "kabupaten": "Banjarnegara",
   "panjang_jalan_km": 10.25,
-  "jumlah_lampu": 383,
+  "jumlah_lampu": 382,
   "jumlah_panel": 41,
   "per_kelas": {
     "arteri": {
@@ -15,8 +15,8 @@
     "kolektor": {
       "nama": "Kolektor",
       "km": 0.36,
-      "lampu": 12,
-      "watt": 860
+      "lampu": 13,
+      "watt": 930
     },
     "lingkungan": {
       "nama": "Lingkungan/desa",
@@ -27,8 +27,8 @@
     "lokal": {
       "nama": "Lokal",
       "km": 9.39,
-      "lampu": 354,
-      "watt": 21930
+      "lampu": 352,
+      "watt": 21750
     }
   },
   "per_jalan": {
@@ -41,7 +41,7 @@
     "Jalan residential": {
       "kelas": "lokal",
       "km": 8.11,
-      "lampu": 307,
+      "lampu": 304,
       "panel": 34
     },
     "Jalan service": {
@@ -53,13 +53,13 @@
     "Jalan tertiary": {
       "kelas": "kolektor",
       "km": 0.36,
-      "lampu": 12,
+      "lampu": 13,
       "panel": 1
     },
     "Jalan unclassified": {
       "kelas": "lokal",
       "km": 1.28,
-      "lampu": 47,
+      "lampu": 48,
       "panel": 5
     }
   },
@@ -96,8 +96,8 @@
     "offset_tiang_m": {
       "arteri": 5.0,
       "kolektor": 4.0,
-      "lokal": 2.5,
-      "lingkungan": 2.5
+      "lokal": 3.0,
+      "lingkungan": 2.3
     },
     "maks_run_panel_m": 650.0,
     "faktor_daya": 0.95,
@@ -114,8 +114,8 @@
     "biaya_kabel_per_m_rp": 25000.0
   },
   "topologi": {
-    "panjang_jaringan_km": 13.18,
-    "drop_maks_pct": 0.61,
+    "panjang_jaringan_km": 12.38,
+    "drop_maks_pct": 0.66,
     "kabel_2x16": 0,
     "kandidat_pjuts": 0,
     "lampu_per_panel": {
@@ -125,18 +125,18 @@
     }
   },
   "biaya": {
-    "investasi_total_rp": 6128425000,
-    "tiang_lampu_rp": 4979000000,
+    "investasi_total_rp": 6095600000,
+    "tiang_lampu_rp": 4966000000,
     "panel_phb_rp": 820000000,
-    "kabel_rp": 329425000,
-    "listrik_meterisasi_tahunan_rp": 138950116,
-    "listrik_abonemen_tahunan_rp": 157374189,
-    "kwh_per_tahun": 96159
+    "kabel_rp": 309600000,
+    "listrik_meterisasi_tahunan_rp": 138311932,
+    "listrik_abonemen_tahunan_rp": 156651385,
+    "kwh_per_tahun": 95718
   },
   "total": {
-    "daya_total_watt": 23950,
-    "daya_total_va": 25211,
-    "kwh_per_tahun": 96159,
-    "biaya_investasi_rp": 6128425000
+    "daya_total_watt": 23840,
+    "daya_total_va": 25095,
+    "kwh_per_tahun": 95718,
+    "biaya_investasi_rp": 6095600000
   }
 }
