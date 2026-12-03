@@ -41,7 +41,7 @@ init().catch(e => {
 });
 
 async function init() {
-  const resp = await fetch('data/peta3d.json');
+  const resp = await fetch('data/peta3d.json?v=1', { cache: 'no-cache' });
   if (!resp.ok) throw new Error('peta3d.json tidak bisa dibaca');
   D = await resp.json();
   dem = D.dem;

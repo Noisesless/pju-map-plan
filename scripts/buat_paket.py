@@ -15,6 +15,7 @@ Struktur hasil:
 Link silang antar peta diubah otomatis menjadi relatif:
     peta 2D -> "3d/"   dan   peta 3D -> "../"
 """
+import hashlib
 import os
 import shutil
 import sys
@@ -70,6 +71,12 @@ def utama():
     # sambungkan link silang menjadi relatif (produksi satu origin)
     ganti(os.path.join(TUJU, "index.html"), URL_3D_DEV, "3d/")
     ganti(os.path.join(TUJU, "3d", "app3d.js"), URL_2D_DEV, "..")
+
+    # cache-busting otomatis (mengatasi header expires max CloudPanel nginx pada .js)
+    h_json = hashlib.md5(open(os.path.join(TUJU, "3d", "data", "peta3d.json"), "rb").read()).hexdigest()[:8]
+    ganti(os.path.join(TUJU, "3d", "app3d.js"), "data/peta3d.json?v=1", f"data/peta3d.json?v={h_json}")
+    h_js = hashlib.md5(open(os.path.join(TUJU, "3d", "app3d.js"), "rb").read()).hexdigest()[:8]
+    ganti(os.path.join(TUJU, "3d", "index.html"), "app3d.js?v=1", f"app3d.js?v={h_js}")
 
     # bawa server statis agar folder mandiri
     salin_file(os.path.join(ROOT, "scripts", "server_web.py"),
