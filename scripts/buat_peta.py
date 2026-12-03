@@ -84,113 +84,142 @@ TEMPLET = r"""<!DOCTYPE html>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
   :root {
-    --bg: #f6f5f1; --panel: #ffffff; --tinta: #1f2937; --tinta-lembut: #6b7280;
-    --garis: #e3e0d8; --tinggi: #c2410c; --sedang: #b98a0c; --rendah: #5f7f61;
-    --panel-warna: #0f766e; --kabel-warna: #155e75;
+    --vibe-background: #0b0f14;
+    --vibe-surface: rgba(18, 22, 28, .88);
+    --vibe-surface-elevated: rgba(255, 255, 255, .05);
+    --vibe-border: rgba(255, 255, 255, .12);
+    --vibe-text-main: #e8e4da;
+    --vibe-text-sub: #9aa3ad;
+    --vibe-accent-1: #2dd4bf;
+    --vibe-accent-2: #e0b84a;
+    --radius-md: 12px;
+    --vibe-transition: 180ms cubic-bezier(.2, .8, .2, 1);
+    --tinggi: #ea580c; --sedang: #eab308; --rendah: #65a30d;
+    --panel-warna: #2dd4bf; --kabel-warna: #38bdf8;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, sans-serif; color: var(--tinta); }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--vibe-text-main); background: var(--vibe-background); }
   #peta { position: absolute; inset: 0; }
 
   .panel {
     position: absolute; z-index: 1000; left: 14px; top: 14px; bottom: 14px;
-    width: 356px; max-width: calc(100% - 28px);
-    background: var(--panel); border: 1px solid var(--garis); border-radius: 10px;
-    box-shadow: 0 8px 28px rgba(31,41,55,.14);
+    width: 340px; max-width: calc(100% - 28px);
+    background: var(--vibe-surface); border: 1px solid var(--vibe-border); border-radius: var(--radius-md);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.45);
     display: flex; flex-direction: column; overflow: hidden;
   }
   body.panel-sembunyi .panel { display: none; }
 
-  .kepala { padding: 16px 18px 12px; border-bottom: 1px solid var(--garis); }
-  .kepala h1 { margin: 0 26px 0 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
-  .kepala .sub { margin-top: 3px; font-size: 12px; color: var(--tinta-lembut); }
-  .cips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-  .cip { background: var(--bg); border: 1px solid var(--garis); border-radius: 7px;
-         padding: 5px 9px; font-size: 12px; line-height: 1.25; }
-  .cip b { display: block; font-size: 14px; }
+  .kepala { padding: 15px 16px 11px; border-bottom: 1px solid var(--vibe-border); position: relative; }
+  .kepala h1 { margin: 0 28px 0 0; font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; color: var(--vibe-text-main); }
+  .kepala .sub { margin-top: 2px; font-size: 11.5px; color: var(--vibe-text-sub); }
+  .cips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+  .cip { background: var(--vibe-surface-elevated); border: 1px solid var(--vibe-border); border-radius: 7px;
+         padding: 4px 8px; font-size: 11px; line-height: 1.25; color: var(--vibe-text-sub); }
+  .cip b { display: block; font-size: 13px; color: var(--vibe-text-main); font-weight: 600; }
 
-  .isi { flex: 1; overflow-y: auto; padding: 14px 18px; }
-  .isi::-webkit-scrollbar { width: 8px; }
-  .isi::-webkit-scrollbar-thumb { background: #d6d2c8; border-radius: 4px; }
+  .isi { flex: 1; overflow-y: auto; padding: 12px 16px; }
+  .isi::-webkit-scrollbar { width: 7px; }
+  .isi::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 4px; }
 
-  .bagian { margin-bottom: 18px; }
-  .bagian h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
-               color: var(--tinta-lembut); margin: 0 0 8px; }
+  .bagian { margin-bottom: 15px; }
+  .bagian h2 { font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em;
+               color: var(--vibe-text-sub); margin: 0 0 7px; }
 
   .saring { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tombol-saring { cursor: pointer; user-select: none; font-size: 12.5px; padding: 5px 10px;
-    border: 1px solid var(--garis); border-radius: 999px; background: #fff; color: var(--tinta);
-    display: inline-flex; align-items: center; gap: 6px; }
-  .tombol-saring .bulat { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-  .tombol-saring.mati { opacity: .38; }
+  .tombol-saring { cursor: pointer; user-select: none; font-size: 12px; padding: 5px 10px;
+    border: 1px solid var(--vibe-border); border-radius: 999px; background: var(--vibe-surface-elevated);
+    color: var(--vibe-text-main); display: inline-flex; align-items: center; gap: 6px;
+    transition: background var(--vibe-transition), opacity var(--vibe-transition); }
+  .tombol-saring:hover { background: rgba(255,255,255,.10); }
+  .tombol-saring .bulat { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .tombol-saring.mati { opacity: .35; }
 
-  table.desa { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  table.desa th { text-align: left; font-weight: 600; color: var(--tinta-lembut); font-size: 11px;
-    padding: 4px 6px; border-bottom: 1px solid var(--garis); cursor: pointer; white-space: nowrap; }
-  table.desa td { padding: 5px 6px; border-bottom: 1px solid #f0ede6; }
-  table.desa tr.baris-desa { cursor: pointer; }
-  table.desa tr.baris-desa:hover { background: #fbf8f0; }
-  table.desa td.ka, table.desa th.ka { text-align: right; }
+  table.desa { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.desa th { text-align: left; font-weight: 600; color: var(--vibe-text-sub); font-size: 11px;
+    padding: 4px 6px; border-bottom: 1px solid var(--vibe-border); cursor: pointer; white-space: nowrap; }
+  table.desa td { padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,.06); color: var(--vibe-text-main); }
+  table.desa tr.baris-desa { cursor: pointer; transition: background var(--vibe-transition); }
+  table.desa tr.baris-desa:hover { background: rgba(255,255,255,.06); }
+  table.desa td.ka, table.desa th.ka { text-align: right; font-variant-numeric: tabular-nums; }
 
-  .legenda { font-size: 12.5px; display: grid; gap: 6px; }
+  .legenda { font-size: 12px; display: grid; gap: 5px; color: var(--vibe-text-sub); }
   .legenda .item { display: flex; align-items: center; gap: 8px; }
   .legenda .swatch { width: 14px; height: 14px; border-radius: 3px; flex: none; }
-  .legenda .garis { width: 22px; height: 3px; border-radius: 2px; flex: none; }
+  .legenda .garis { width: 20px; height: 3px; border-radius: 2px; flex: none; }
   .legenda .diamon { width: 10px; height: 10px; background: var(--panel-warna);
-    border: 2px solid #fff; outline: 1px solid #134e4a; transform: rotate(45deg); flex: none; }
+    border: 2px solid #0b0f14; outline: 1px solid #2dd4bf; transform: rotate(45deg); flex: none; }
 
-  .catatan { font-size: 11.5px; color: var(--tinta-lembut); line-height: 1.55; }
-  .catatan b { color: var(--tinta); }
+  .catatan { font-size: 11px; color: var(--vibe-text-sub); line-height: 1.5; }
+  .catatan b { color: var(--vibe-text-main); }
 
   .tombol-panel { position: absolute; z-index: 1000; left: 14px; top: 14px;
-    background: var(--panel); border: 1px solid var(--garis); border-radius: 8px;
-    padding: 8px 12px; font-size: 13px; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(31,41,55,.12); display: none; }
-  body.panel-sembunyi .tombol-panel { display: block; }
+    background: var(--vibe-surface); border: 1px solid var(--vibe-border); border-radius: 10px;
+    padding: 9px 13px; font-size: 13px; color: var(--vibe-text-main); cursor: pointer;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 24px rgba(0,0,0,.4); display: none; }
+  body.panel-sembunyi .tombol-panel { display: inline-flex; align-items: center; gap: 6px; }
   .tombol-3d { position: absolute; z-index: 1000; right: 14px; top: 14px;
-    background: var(--panel-warna); color: #fff; border: 0; border-radius: 8px;
-    padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(15,118,110,.35); }
-  .tombol-3d:hover { filter: brightness(1.1); }
-  .tutup-panel { position: absolute; right: 10px; top: 12px; border: 0; background: none;
-    font-size: 16px; color: var(--tinta-lembut); cursor: pointer; line-height: 1; }
+    background: var(--vibe-accent-1); color: #062a26; border: 0; border-radius: 10px;
+    padding: 9px 14px; font-size: 13px; font-weight: 650; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    box-shadow: 0 8px 22px rgba(45,212,191,.28); transition: filter var(--vibe-transition); }
+  .tombol-3d:hover { filter: brightness(1.08); }
+  .tutup-panel { position: absolute; right: 10px; top: 10px; border: 0; background: none;
+    font-size: 18px; color: var(--vibe-text-sub); cursor: pointer; line-height: 1; padding: 4px 6px; }
+  .tutup-panel:hover { color: var(--vibe-text-main); }
 
-  .leaflet-popup-content-wrapper { border-radius: 8px; }
-  .popup-id { font-weight: 650; font-size: 13px; margin-bottom: 2px; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: rgba(18, 22, 28, .94) !important; color: var(--vibe-text-main) !important;
+    border: 1px solid var(--vibe-border); box-shadow: 0 10px 28px rgba(0,0,0,.55) !important;
+  }
+  .leaflet-popup-content-wrapper { border-radius: 10px !important; }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--vibe-text-sub) !important; }
+  .popup-id { font-weight: 650; font-size: 13px; margin-bottom: 4px; color: var(--vibe-text-main); }
   .popup-tabel { font-size: 12px; border-collapse: collapse; }
   .popup-tabel td { padding: 1.5px 8px 1.5px 0; }
-  .popup-tabel td:first-child { color: var(--tinta-lembut); }
+  .popup-tabel td:first-child { color: var(--vibe-text-sub); }
   .tag-prio { display: inline-block; padding: 1px 7px; border-radius: 999px; color: #fff;
     font-size: 11px; font-weight: 600; }
 
   .ikon-phb { background: none; border: none; }
   .ikon-phb .bentuk { width: 14px; height: 14px; background: var(--panel-warna);
-    border: 2px solid #fff; outline: 1px solid #134e4a; transform: rotate(45deg); }
+    border: 2px solid #0b0f14; outline: 1px solid #2dd4bf; transform: rotate(45deg); }
 
-  /* kompas utara — kanan-atas, di bawah tombol peta 3D */
-  #kompas { position: fixed; right: 14px; top: 62px; width: 58px; height: 58px; z-index: 1000;
-    border-radius: 50%; background: rgba(15,23,42,.72); border: 1px solid rgba(255,255,255,.22);
+  /* kompas utara — kanan-atas, di bawah tombol Peta 3D */
+  #kompas { position: fixed; right: 14px; top: 60px; width: 56px; height: 56px; z-index: 900;
+    border-radius: 50%; background: rgba(11,18,32,.65); border: 1px solid rgba(255,255,255,.18);
     box-shadow: 0 8px 22px rgba(2,6,23,.45); backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px); padding: 5px; }
   #kompas svg { width: 100%; height: 100%; display: block; }
 
-  /* kontrol leaflet gaya kaca, seragam dengan tema */
+  /* kontrol leaflet gaya kaca, seragam dengan tema, tepat di bawah kompas */
+  .leaflet-top.leaflet-right { top: 124px; right: 4px; z-index: 900; }
+  .leaflet-bottom.leaflet-right { z-index: 500; }
   .leaflet-bar, .leaflet-control-layers { border: 1px solid rgba(255,255,255,.18) !important;
-    border-radius: 12px !important; box-shadow: 0 8px 22px rgba(2,6,23,.45) !important; }
-  .leaflet-bar a { background: rgba(15,23,42,.82) !important; color: #e2e8f0 !important;
-    border-bottom: 1px solid rgba(255,255,255,.14) !important; }
+    border-radius: 10px !important; box-shadow: 0 8px 22px rgba(2,6,23,.45) !important; }
+  .leaflet-bar a { background: rgba(18,22,28,.88) !important; color: #e8e4da !important;
+    border-bottom: 1px solid rgba(255,255,255,.12) !important; }
   .leaflet-bar a:last-child { border-bottom: 0 !important; }
-  .leaflet-bar a:hover { background: rgba(30,41,59,.94) !important; }
-  .leaflet-control-layers { background: rgba(15,23,42,.82) !important; color: #e2e8f0;
+  .leaflet-bar a:hover { background: rgba(30,41,59,.96) !important; }
+  .leaflet-control-layers { background: rgba(18,22,28,.88) !important; color: #e8e4da;
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-  .leaflet-control-layers-toggle { width: 34px !important; height: 34px !important;
-    background-size: 22px 22px !important; filter: invert(1) brightness(1.5); }
+  .leaflet-control-layers-toggle { width: 32px !important; height: 32px !important;
+    background-size: 18px 18px !important; filter: none !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8e4da' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='12 2 2 7 12 12 22 7 12 2'/%3E%3Cpolyline points='2 17 12 22 22 17'/%3E%3Cpolyline points='2 12 12 17 22 12'/%3E%3C/svg%3E") !important; }
   .leaflet-control-layers-expanded { padding: 10px 12px; font-size: 12px; min-width: 170px; }
   .leaflet-control-layers-expanded label { margin: 3px 0; }
-  .leaflet-control-layers-separator { border-top: 1px solid rgba(255,255,255,.16) !important; }
+  .leaflet-control-layers-separator { border-top: 1px solid rgba(255,255,255,.14) !important; }
 
   @media (max-width: 640px) {
-    .panel { width: calc(100% - 28px); top: auto; height: 46%; }
+    .panel { left: 10px; right: 10px; width: auto; max-width: none; top: auto; bottom: 10px;
+      height: 42dvh; border-radius: 14px; }
+    .tombol-panel { left: 10px; top: 10px; padding: 8px 12px; }
+    .tombol-3d { right: 10px; top: 10px; padding: 8px 12px; font-size: 12.5px; }
+    #kompas { right: 10px; top: 54px; width: 48px; height: 48px; }
+    .leaflet-top.leaflet-right { top: 108px; right: 0; }
   }
 </style>
 </head>
@@ -198,7 +227,10 @@ TEMPLET = r"""<!DOCTYPE html>
 <div id="peta"></div>
 
 <button class="tombol-panel" id="tombolPanel">&#9776;&nbsp; Panel</button>
-<button class="tombol-3d" id="tombol3d" title="Buka peta 3D (three.js)">&#128506;&nbsp; Kembali ke Peta 3D</button>
+<button class="tombol-3d" id="tombol3d" title="Buka peta 3D (three.js)">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+  <span>Peta 3D</span>
+</button>
 <div id="kompas" title="Utara — peta menghadap utara">
   <svg viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.5"/>
@@ -292,7 +324,15 @@ const fmt = n => n.toLocaleString('id-ID');
 const fmt1 = n => n.toLocaleString('id-ID', { maximumFractionDigits: 2 });
 
 const peta = L.map('peta', { zoomControl: false, preferCanvas: true });
-L.control.zoom({ position: 'bottomright' }).addTo(peta);
+L.control.zoom({ position: 'topright' }).addTo(peta);
+
+function opsiPadPeta() {
+  const terbuka = !document.body.classList.contains('panel-sembunyi');
+  if (window.innerWidth > 640) {
+    return { paddingTopLeft: [terbuka ? 364 : 16, 16], paddingBottomRight: [16, 16] };
+  }
+  return { paddingTopLeft: [16, 16], paddingBottomRight: [16, terbuka ? Math.round(window.innerHeight * 0.44) : 16] };
+}
 
 const basemaps = {
   'Peta dasar': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -311,7 +351,7 @@ basemaps['Citra satelit'].addTo(peta);
 const layerBatas = L.geoJSON(KONTEKS.batas, {
   style: { color: '#4b5563', weight: 2, fillColor: '#9aa5b1', fillOpacity: 0.05 }
 }).addTo(peta);
-peta.fitBounds(layerBatas.getBounds().pad(0.04));
+peta.fitBounds(layerBatas.getBounds().pad(0.04), opsiPadPeta());
 
 // permukiman
 const layerPerm = L.featureGroup();
@@ -467,7 +507,7 @@ function fokusJalan(nama) {
   const ruas = KONTEKS.ruas.filter(r => r.nama === nama);
   if (!ruas.length) return;
   const b = L.latLngBounds(ruas.flatMap(r => r.line.map(c => [c[1], c[0]])));
-  peta.fitBounds(b.pad(0.15));
+  peta.fitBounds(b.pad(0.15), opsiPadPeta());
 }
 
 // legenda
@@ -514,7 +554,7 @@ L.control.layers(basemaps, {
   'Panel PHB-PJU': layerPanel,
   'Jaringan kabel': layerKabel,
   'Titik lampu': lampuAktif
-}, { position: 'bottomright', collapsed: true }).addTo(peta);
+}, { position: 'topright', collapsed: true }).addTo(peta);
 
 document.getElementById('tutupPanel').onclick = () => document.body.classList.add('panel-sembunyi');
 document.getElementById('tombolPanel').onclick = () => document.body.classList.remove('panel-sembunyi');

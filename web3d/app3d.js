@@ -654,9 +654,9 @@ function siapkanUI() {
   const btnBasemap = document.getElementById('btnBasemap');
   btnBasemap.onclick = () => {
     basemapTeknis = !basemapTeknis;
-    btnBasemap.innerHTML = basemapTeknis
-      ? '&#128752; Basemap: Teknis'
-      : '&#128752; Basemap: Satelit';
+    btnBasemap.textContent = basemapTeknis
+      ? 'Basemap: Teknis'
+      : 'Basemap: Satelit';
     if (!matTanah) return;
     const pasang = tex => {
       matTanah.map = tex;
@@ -675,9 +675,9 @@ function siapkanUI() {
     } else if (teksturTanah) pasang(teksturTanah);
   };
 
-  // tombol Peta 2D: membuka peta Leaflet yang dibuat di awal proyek
+  // tombol Peta 2D: kembali ke peta Leaflet dalam tab yang sama
   document.getElementById('btnPeta2d').onclick = () => {
-    window.open('http://127.0.0.1:8766/', '_blank');
+    window.location.href = 'http://127.0.0.1:8766/';
   };
   document.getElementById('btnFoto').onclick = () => {
     renderer.render(scene, camera);
@@ -847,7 +847,7 @@ function terapkanWaktu(langsung) {
   const kepala = lampuInst.kepala;
   if (kepala) kepala.material.emissiveIntensity = malam ? 1.15 : 0.06;
   const btn = document.getElementById('btnMalam');
-  btn.innerHTML = malam ? '&#127769; Malam' : '&#9728; Siang';
+  btn.textContent = malam ? 'Malam' : 'Siang';
   btn.classList.toggle('aktif', malam);
 }
 

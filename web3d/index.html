@@ -20,10 +20,10 @@
   }
 
   /* panel kontrol */
-  #kontrol { left: 14px; top: 14px; bottom: 14px; width: 300px; max-width: calc(100% - 28px);
-    display: flex; flex-direction: column; overflow: hidden; }
-  #kontrol .kepala { padding: 15px 16px 11px; border-bottom: 1px solid var(--garis); }
-  #kontrol h1 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+  #kontrol { left: 14px; top: 14px; bottom: 14px; width: 340px; max-width: calc(100% - 28px);
+    z-index: 1000; display: flex; flex-direction: column; overflow: hidden; }
+  #kontrol .kepala { padding: 15px 16px 11px; border-bottom: 1px solid var(--garis); position: relative; }
+  #kontrol h1 { margin: 0 28px 0 0; font-size: 15.5px; font-weight: 650; letter-spacing: -.01em; }
   #kontrol .sub { margin-top: 2px; font-size: 11.5px; color: var(--lembut); }
   .cips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
   .cip { background: rgba(255,255,255,.05); border: 1px solid var(--garis); border-radius: 7px;
@@ -51,9 +51,10 @@
   .slider input { flex: 1; accent-color: var(--teal); }
 
   .tombol { display: flex; gap: 7px; flex-wrap: wrap; }
-  .tombol button { flex: 1 1 44%; cursor: pointer; font-size: 12.5px; padding: 8px 6px;
+  .tombol button { flex: 1 1 44%; cursor: pointer; font-size: 12.5px; padding: 8px 8px;
     border: 1px solid var(--garis); border-radius: 8px; background: rgba(255,255,255,.06);
-    color: var(--tinta); }
+    color: var(--tinta); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .tombol button.lebar { flex: 1 1 100%; }
   .tombol button:hover { background: rgba(255,255,255,.11); }
   .tombol button.aktif { background: var(--teal); border-color: var(--teal); color: #062a26; font-weight: 600; }
 
@@ -64,28 +65,36 @@
   .catatan b { color: var(--tinta); }
 
   #tutupKontrol { position: absolute; right: 10px; top: 10px; border: 0; background: none;
-    color: var(--lembut); font-size: 17px; cursor: pointer; }
-  #bukaKontrol { left: 14px; top: 14px; padding: 9px 13px; font-size: 13px; cursor: pointer;
+    color: var(--lembut); font-size: 18px; cursor: pointer; line-height: 1; padding: 4px 6px; }
+  #tutupKontrol:hover { color: var(--tinta); }
+  #bukaKontrol { left: 14px; top: 14px; z-index: 1000; padding: 9px 13px; font-size: 13px; cursor: pointer;
     color: var(--tinta); background: var(--panel); border: 1px solid var(--garis);
     border-radius: 10px; display: none; }
-  body.panel-sembunyi #bukaKontrol { display: block; }
+  body.panel-sembunyi #bukaKontrol { display: inline-flex; align-items: center; gap: 6px; }
   body.panel-sembunyi #kontrol { display: none; }
 
+  .tombol-2d { position: absolute; z-index: 1000; right: 14px; top: 14px;
+    background: var(--teal); color: #062a26; border: 0; border-radius: 10px;
+    padding: 9px 14px; font-size: 13px; font-weight: 650; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    box-shadow: 0 8px 22px rgba(45,212,191,.28); transition: filter .18s ease; }
+  .tombol-2d:hover { filter: brightness(1.08); }
+
   /* kartu info klik */
-  #info { right: 14px; bottom: 14px; width: 300px; padding: 13px 15px; display: none; }
+  #info { right: 14px; bottom: 14px; width: 300px; padding: 13px 15px; z-index: 1000; display: none; }
   #info.tampil { display: block; }
-  #info .judul { font-weight: 650; font-size: 13.5px; margin-bottom: 6px; }
+  #info .judul { font-weight: 650; font-size: 13.5px; margin-bottom: 6px; padding-right: 20px; }
   #info table { width: 100%; font-size: 12px; border-collapse: collapse; }
   #info td { padding: 2px 0; }
   #info td:first-child { color: var(--lembut); padding-right: 10px; }
   #info .tutup { position: absolute; right: 9px; top: 7px; border: 0; background: none;
-    color: var(--lembut); font-size: 15px; cursor: pointer; }
+    color: var(--lembut); font-size: 16px; cursor: pointer; }
   .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10.5px;
     font-weight: 600; color: #08120e; }
 
-  /* kompas & skala */
-  #kompas { right: 14px; top: 14px; width: 74px; height: 74px; padding: 6px;
-    border-radius: 50%; background: rgba(11,18,32,.55); }
+  /* kompas & skala — kanan-atas, di bawah tombol Peta 2D */
+  #kompas { right: 14px; top: 60px; width: 56px; height: 56px; padding: 5px; z-index: 900;
+    border-radius: 50%; background: rgba(11,18,32,.65); border-color: rgba(255,255,255,.18); }
   #kompas svg { width: 100%; height: 100%; display: block; }
   #kompas #jarumKompas { transform-box: view-box; transform-origin: 50% 50%;
     filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
@@ -97,17 +106,30 @@
   @keyframes put { to { transform: rotate(360deg); } }
   #muat p { margin: 0; font-size: 13px; color: var(--lembut); }
 
-  .petunjuk { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  .petunjuk { position: absolute; bottom: 14px; left: calc(50% + 170px); transform: translateX(-50%);
     z-index: 5; font-size: 11.5px; color: rgba(232,228,218,.75); background: rgba(10,14,18,.55);
-    padding: 6px 14px; border-radius: 999px; pointer-events: none; }
+    padding: 6px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
+  body.panel-sembunyi .petunjuk { left: 50%; }
 
-  @media (max-width: 640px) { #kontrol { width: calc(100% - 28px); } }
+  @media (max-width: 640px) {
+    #kontrol { left: 10px; right: 10px; width: auto; max-width: none; top: auto; bottom: 10px;
+      height: 42dvh; border-radius: 14px; }
+    #bukaKontrol { left: 10px; top: 10px; padding: 8px 12px; }
+    .tombol-2d { right: 10px; top: 10px; padding: 8px 12px; font-size: 12.5px; }
+    #kompas { right: 10px; top: 54px; width: 48px; height: 48px; }
+    #info { left: 10px; right: 10px; bottom: 10px; width: auto; z-index: 1050; }
+    .petunjuk { display: none; }
+  }
 </style>
 </head>
 <body>
 <canvas id="kanvas"></canvas>
 
 <button id="bukaKontrol" class="kaca">&#9776;&nbsp; Kontrol</button>
+<button id="btnPeta2d" class="tombol-2d" title="Buka peta 2D (Leaflet)">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+  <span>Peta 2D</span>
+</button>
 <aside id="kontrol" class="kaca">
   <div class="kepala">
     <button id="tutupKontrol" title="Sembunyikan">&times;</button>
@@ -128,12 +150,11 @@
     <div class="bagian">
       <h2>Aksi</h2>
       <div class="tombol">
-        <button id="btnMalam" class="aktif">&#127769; Malam</button>
-        <button id="btnPutar">&#128260; Rotasi</button>
-        <button id="btnReset">&#127968; Reset</button>
-        <button id="btnFoto">&#128247; Foto</button>
-        <button id="btnBasemap">&#128752; Basemap: Satelit</button>
-        <button id="btnPeta2d">&#128506; Peta 2D</button>
+        <button id="btnMalam" class="aktif">Malam</button>
+        <button id="btnPutar">Rotasi</button>
+        <button id="btnReset">Reset</button>
+        <button id="btnFoto">Foto</button>
+        <button id="btnBasemap" class="lebar">Basemap: Satelit</button>
       </div>
     </div>
     <div class="bagian">
